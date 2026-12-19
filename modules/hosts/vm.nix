@@ -12,6 +12,7 @@
 
                 home-manager.users.schultzh.imports = [
                     config.flake.modules.homeManager.mango
+                    config.flake.modules.homeManager.waybar
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd

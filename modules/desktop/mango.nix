@@ -2,7 +2,7 @@
 # Contains the compositor, config, scripts, and screenshot/clip tools.
 
 { inputs, ... }: {
-    flake.modules.nixos.mango = { pkgs, config, ... }: {
+    flake.modules.nixos.mango = { pkgs, ... }: {
         imports = [ inputs.mango.nixosModules.mango ];
 
         programs.mango.enable = true;
@@ -12,7 +12,7 @@
         ];
     };
 
-    flake.modules.homeManager.mango = { pkgs, ... } {
+    flake.modules.homeManager.mango = { pkgs, ... }: {
         xdg.configFile."mango/config.conf".source = ./mango.conf;
         home.packages = with pkgs; [
             grim
@@ -20,6 +20,6 @@
             satty
             cliphist
             wl-clipboard
-        ]
+        ];
     };
 }

@@ -1,0 +1,133 @@
+/* Colors come from ~/.config/theme */
+@import url("../theme/generated/waybar.css");
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: alpha(@base, 0.8);
+    color: @text;
+}
+
+/* The resets keep the GTK theme (Breeze, colored by KDE) from drawing its own
+   border and glow on hover. */
+#workspaces button {
+    padding: 0 6px;
+    color: @overlay0;
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button:hover {
+    color: @text;
+    background: @surface0;
+}
+
+#workspaces button.active {
+    color: @base;
+    background: @accent;
+}
+
+#workspaces button.urgent {
+    color: @red;
+}
+
+#layout,
+#window,
+#custom-media,
+#wireplumber,
+#network,
+#bluetooth,
+#cpu,
+#temperature,
+#memory,
+#tray,
+#clock {
+    padding: 0 10px;
+}
+
+/* thin dividers, mirrored: after each left module, before each right one */
+#workspaces,
+#layout,
+#custom-media {
+    border-right: 1px solid @surface1;
+}
+
+#wireplumber,
+#network,
+#bluetooth,
+#cpu,
+#temperature,
+#memory,
+#tray,
+#clock {
+    border-left: 1px solid @surface1;
+}
+
+#custom-media.paused {
+    color: @overlay0;
+}
+
+#temperature.critical {
+    color: @red;
+}
+
+/* Tooltips and tray menus: same reset, or they keep the GTK theme's colors. */
+tooltip,
+#tray menu,
+menu {
+    background: @base;
+    color: @text;
+    border: 2px solid @accent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+tooltip {
+    padding: 4px 6px;
+}
+
+tooltip * {
+    background: transparent;
+    color: @text;
+    text-shadow: none;
+}
+
+menu {
+    padding: 4px 0;
+}
+
+menu menuitem {
+    padding: 4px 10px;
+    background: transparent;
+    color: @text;
+    border: none;
+    box-shadow: none;
+}
+
+menu menuitem:hover {
+    background: @surface0;
+    color: @accent;
+}
+
+menu menuitem:disabled {
+    color: @overlay0;
+}
+
+menu separator {
+    background: @surface1;
+    min-height: 1px;
+    margin: 4px 0;
+}
+
+menu check,
+menu radio {
+    color: @accent;
+}
