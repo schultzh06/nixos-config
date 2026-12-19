@@ -17,6 +17,7 @@
             git
             neovim
             curl
+            fastfetch
         ];
     }; 
 }
