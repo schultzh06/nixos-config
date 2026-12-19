@@ -1,14 +1,25 @@
+# mango.nix
+# Contains the compositor, config, scripts, and screenshot/clip tools.
+
 { inputs, ... }: {
     flake.modules.nixos.mango = { pkgs, config, ... }: {
         imports = [ inputs.mango.nixosModules.mango ];
 
         programs.mango.enable = true;
 
-        environment.etc."mango/config.conf".source = "${config.programs.mango.package}/etc/mango/config.conf";
-
         environment.systemPackages = with pkgs; [
             kitty
-            foot
         ];
+    };
+
+    flake.modules.homeManager.mango = { pkgs, ... } {
+        xdg.configFile."mango/config.conf".source = ./mango.conf;
+        home.packages = with pkgs; [
+            grim
+            slurp
+            satty
+            cliphist
+            wl-clipboard
+        ]
     };
 }

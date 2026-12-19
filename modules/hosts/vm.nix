@@ -3,11 +3,18 @@
         modules = [
             config.flake.modules.nixos.base
             config.flake.modules.nixos.mango
+            config.flake.modules.nixos.home-manager
 
             {
                 networking.hostName = "vm";
                 nixpkgs.hostPlatform = "x86_64-linux";
                 system.stateVersion = "26.11";
+
+                home-manager.users.schultzh.imports = [
+                    config.flake.modules.homeManager.mango
+                ];
+
+                # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
                 virtualisation.vmVariant.virtualisation = {
                     memorySize = 4096;
                     cores = 4;
