@@ -1,0 +1,17 @@
+--- a/src/view.rs
++++ b/src/view.rs
+@@ -99,7 +99,13 @@
+       let clean = line.trim_end_matches(|c: char| c.is_whitespace());
+ 
+       if !clean.is_empty() {
+-        print!("{goto}{text}", goto = cursor::Goto(1, index as u16 + 1), text = line);
++        print!(
++          "{goto}{dim}{text}{reset}",
++          goto = cursor::Goto(1, index as u16 + 1),
++          dim = color::Fg(color::Rgb(110, 111, 112)),
++          text = line,
++          reset = color::Fg(color::Reset)
++        );
+       }
+     }
+ 

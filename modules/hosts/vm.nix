@@ -8,6 +8,7 @@
             config.flake.modules.nixos.lock
             config.flake.modules.nixos.audio
             config.flake.modules.nixos.login
+            config.flake.modules.nixos.gtk
 
             {
                 networking.hostName = "vm";
@@ -26,6 +27,13 @@
                     config.flake.modules.homeManager.lock
                     config.flake.modules.homeManager.audio
                     config.flake.modules.homeManager.yazi
+                    config.flake.modules.homeManager.wallpaper
+                    config.flake.modules.homeManager.polkit
+                    config.flake.modules.homeManager.gtk
+                    config.flake.modules.homeManager.zathura
+                    config.flake.modules.homeManager.btop
+                    config.flake.modules.homeManager.cava
+                    config.flake.modules.homeManager.fastfetch
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd

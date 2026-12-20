@@ -42,7 +42,7 @@ alias ll='eza -lah --group-directories-first --icons=auto --git'
 alias lt='eza --tree --level=2 --icons=auto'
 alias cat='bat --paging=never'
 alias dotfiles='git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
-alias archfetch='fastfetch --pipe false | python3 -I ~/.config/fastfetch/archfetch.py'
+alias nixfetch='fastfetch --pipe false | python3 -I ~/.config/fastfetch/nixfetch.py'
 alias windows='sudo /usr/local/bin/reboot-windows'  # BootNext straight into Windows (see /etc/sudoers.d/reboot-windows)
 
 # ---- custom ----
@@ -148,7 +148,7 @@ esac
 # go end
 
 greet() {
-    (( COLUMNS >= 84 )) && fastfetch; fortune -s
+    (( COLUMNS >= 90 )) && fastfetch; fortune -s
 }
 clear() { command clear "$@" && greet }
 if [[ -o interactive && -n $KITTY_WINDOW_ID && -z $TMUX && $SHLVL -le 1 ]]; then
