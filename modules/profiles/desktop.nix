@@ -48,6 +48,7 @@ in
             spotify
             brave
             dev
+            fetch
         ];
     };
 }
