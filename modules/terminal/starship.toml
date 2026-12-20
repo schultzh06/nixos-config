@@ -1,0 +1,220 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Rosé Pine Moon prompt (the "flat" style picked in ~/.zshrc), matching the
+# tmux bar and ~/.claude/statusline.sh: flat surface0 pills one cell apart,
+# each with a thin colored underline, glyph in the underline color, text in
+# text: accent Arch tile, directory, git, toolchains, then jobs, exit code and
+# duration; the clock sits at the right end of the same line. Palette slot
+# names are Catppuccin-style names pointing at the nearest Rosé Pine color.
+#
+# Underline colors are raw SGR escapes (kitty supports them; starship wraps
+# them in %{ %} so zsh doesn't count them): \e[58;2;R;G;Bm sets the
+# underline color. Keep the semicolon form: starship can't parse the colon
+# one (58:2::R:G:B) and counts it as visible width, which breaks $fill. Any SGR reset clears it, and starship resets whenever a
+# style drops an attribute -- so nested [..](..) groups inside a pill repeat
+# its `bg:surface0 underline`, and every pill-level group (they all end in a
+# reset) starts with its own escape.
+
+palette = 'current'
+
+format = """\
+$os$username$hostname\
+$directory\
+( [\u001b\\[58;2;255;126;182m ](underline bg:surface0)$git_branch$git_state$git_status[\u001b\\[58;2;255;126;182m ](underline bg:surface0))\
+$c$rust$golang$nodejs$bun$python$conda$java$kotlin$haskell$php$lua$nix_shell\
+$jobs\
+$status\
+$cmd_duration\
+$fill\
+$time\
+$line_break\
+$character"""
+
+[fill]
+symbol = ' '
+
+# Arch tile: accent glyph + user@host on an accent-tinted fill, no
+# underline. One cell of padding at each end, one after the glyph.
+[os]
+disabled = false
+format = '[ $symbol ]($style)'
+style = 'bold fg:#78a9ff bg:#1f2838'
+
+[username]
+show_always = true
+format = '[$user]($style)'
+style_user = 'fg:text bg:#1f2838'
+style_root = 'bold fg:red bg:#1f2838'
+
+[os.symbols]
+Arch = '󰣇'
+Linux = '󰌽'
+NixOS = "\U000F1105"
+
+[hostname]
+ssh_only = false
+format = '[@](fg:subtext0 bg:#1f2838)[$hostname ](fg:text bg:#1f2838)'
+
+[directory]
+format = " [\u001b\\[58;2;61;219;217m [󰉋](fg:teal bg:surface0 underline) $path[$read_only](fg:red bg:surface0 underline) ](underline bg:surface0 fg:text)"
+truncation_length = 1
+truncation_symbol = '…/'
+fish_style_pwd_dir_length = 1
+read_only = ' 󰌾'
+
+# Git is one peach pill: the padding lives in the top-level format so branch,
+# state and status can sit inside it.
+[git_branch]
+format = "[\u001b\\[58;2;255;126;182m[](fg:peach bg:surface0 underline) $branch](underline bg:surface0 fg:text)"
+truncation_length = 24
+truncation_symbol = '…'
+
+[git_state]
+format = "[\u001b\\[58;2;255;126;182m $state( $progress_current/$progress_total)](underline bg:surface0 fg:yellow)"
+
+[git_status]
+format = "[\u001b\\[58;2;255;126;182m$all_status$ahead_behind](underline bg:surface0 fg:subtext0)"
+conflicted = ' [=$count](fg:red bg:surface0 underline)'
+ahead = ' ⇡$count'
+behind = ' ⇣$count'
+diverged = ' ⇡$ahead_count⇣$behind_count'
+untracked = ' ?$count'
+stashed = ' *$count'
+modified = ' ~$count'
+staged = ' +$count'
+renamed = ' »$count'
+deleted = ' -$count'
+
+# Toolchains: green pills.
+[c]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[rust]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = '󱘗 '
+version_format = '${major}.${minor}'
+
+[golang]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[nodejs]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = '󰎙 '
+version_format = '${major}.${minor}'
+
+[bun]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = '󰆧 '
+version_format = '${major}.${minor}'
+
+[python]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)$version( [\\($virtualenv\\)](fg:subtext0 bg:surface0 underline)) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[conda]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)$environment ](underline bg:surface0 fg:text)"
+symbol = '󱔎 '
+ignore_base = true
+
+[java]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}'
+
+[kotlin]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[haskell]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+
+[php]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[lua]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)($version) ](underline bg:surface0 fg:text)"
+symbol = ' '
+version_format = '${major}.${minor}'
+
+[nix_shell]
+format = " [\u001b\\[58;2;37;190;106m [$symbol](fg:green bg:surface0 underline)$state ](underline bg:surface0 fg:text)"
+symbol = ' '
+
+# Status pills.
+[jobs]
+format = " [\u001b\\[58;2;120;169;255m [$symbol](fg:blue bg:surface0 underline)$number ](underline bg:surface0 fg:text)"
+symbol = ' '
+number_threshold = 1
+
+[status]
+disabled = false
+format = " [\u001b\\[58;2;238;83;150m [$symbol](fg:red bg:surface0 underline)$status( $signal_name) ](underline bg:surface0 fg:text)"
+symbol = '󰅖 '
+signal_symbol = '󱐋 '
+not_executable_symbol = '󰂭 '
+not_found_symbol = '󰍉 '
+map_symbol = true
+recognize_signal_code = true
+
+[cmd_duration]
+format = " [\u001b\\[58;2;8;189;186m [󰔟 ](fg:yellow bg:surface0 underline)$duration ](underline bg:surface0 fg:text)"
+min_time = 2000
+show_milliseconds = false
+show_notifications = false
+
+# Clock like PanelClock / the tmux one: mauve underline, accent glyph, bold.
+[time]
+disabled = false
+time_format = '%H:%M'
+format = "[\u001b\\[58;2;120;169;255m [󰥔 ](bold fg:#78a9ff bg:surface0 underline)$time ](bold underline bg:surface0 fg:text)"
+
+[line_break]
+disabled = false
+
+[character]
+# Shell-classic: $ (sh), ! after a failed command, % (csh/zsh) in vi normal
+# mode, > (PS2) while replacing, # in visual mode.
+format = '$symbol '
+success_symbol = '[\$](bold fg:#78a9ff)'
+error_symbol = '[!](bold fg:red)'
+vimcmd_symbol = '[%](bold fg:#78a9ff)'
+vimcmd_replace_one_symbol = '[>](bold fg:peach)'
+vimcmd_replace_symbol = '[>](bold fg:peach)'
+vimcmd_visual_symbol = '[#](bold fg:mauve)'
+
+[palettes.current]
+rosewater = "#ff7eb6"
+flamingo = "#ff7eb6"
+pink = "#ff7eb6"
+mauve = "#78a9ff"
+red = "#ee5396"
+maroon = "#ee5396"
+peach = "#ff7eb6"
+yellow = "#08bdba"
+green = "#25be6a"
+teal = "#3ddbd9"
+sky = "#3ddbd9"
+sapphire = "#3ddbd9"
+blue = "#33b1ff"
+lavender = "#78a9ff"
+text = "#f2f4f8"
+subtext1 = "#b6b8bb"
+subtext0 = "#a3a5a8"
+overlay2 = "#a3a5a8"
+overlay1 = "#8a8b8d"
+overlay0 = "#6e6f70"
+surface2 = "#525253"
+surface1 = "#353535"
+surface0 = "#2a2a2a"
+base = "#161616"
+mantle = "#0c0c0c"
+crust = "#080808"

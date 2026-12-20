@@ -6,10 +6,6 @@
         imports = [ inputs.mango.nixosModules.mango ];
 
         programs.mango.enable = true;
-
-        environment.systemPackages = with pkgs; [
-            kitty
-        ];
     };
 
     flake.modules.homeManager.mango = { pkgs, ... }: {
