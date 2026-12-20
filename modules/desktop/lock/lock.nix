@@ -11,6 +11,6 @@
 
         xdg.configFile."swaylock/config".source = ./swaylock;
         xdg.configFile."swayidle/config".source = ./swayidle;
-        xdg.configFile."swaylocl/lock.svg".source = ./lock.svg;
+        xdg.configFile."swaylock/lock.svg".source = ./lock.svg;
     };
 }

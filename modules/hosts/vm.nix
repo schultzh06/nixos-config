@@ -25,6 +25,7 @@
                     config.flake.modules.homeManager.zsh
                     config.flake.modules.homeManager.lock
                     config.flake.modules.homeManager.audio
+                    config.flake.modules.homeManager.yazi
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
