@@ -12,6 +12,9 @@
             config.flake.modules.nixos.network
             config.flake.modules.nixos.power
             config.flake.modules.nixos.bluetooth
+            config.flake.modules.nixos.docker
+            config.flake.modules.nixos.tailscale
+            config.flake.modules.nixos.printing
 
             {
                 networking.hostName = "vm";
@@ -38,6 +41,8 @@
                     config.flake.modules.homeManager.cava
                     config.flake.modules.homeManager.fastfetch
                     config.flake.modules.homeManager.bluetooth
+                    config.flake.modules.homeManager.spotify
+                    config.flake.modules.homeManager.brave
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
