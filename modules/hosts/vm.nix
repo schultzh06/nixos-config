@@ -5,6 +5,7 @@
             config.flake.modules.nixos.mango
             config.flake.modules.nixos.home-manager
             config.flake.modules.nixos.zsh
+            config.flake.modules.nixos.lock
 
             {
                 networking.hostName = "vm";
@@ -20,6 +21,7 @@
                     config.flake.modules.homeManager.kitty
                     config.flake.modules.homeManager.terminal
                     config.flake.modules.homeManager.zsh
+                    config.flake.modules.homeManager.lock
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd

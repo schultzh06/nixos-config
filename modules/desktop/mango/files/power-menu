@@ -1,0 +1,11 @@
+#!/bin/sh
+# power-menu: fuzzel session menu (Super+Escape)
+choice=$(printf '%s\n' lock suspend logout reboot shutdown |
+    fuzzel --dmenu --prompt 'power> ' --lines 5 --width 20) || exit 0
+case $choice in
+    lock) swaylock -f ;;
+    suspend) swaylock -f && systemctl suspend ;;
+    logout) mmsg dispatch quit ;;
+    reboot) systemctl reboot ;;
+    shutdown) systemctl poweroff ;;
+esac

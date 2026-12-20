@@ -1,0 +1,9 @@
+#!/bin/sh
+# show-tags [all]: tags of the focused window, or of every visible window
+fmt='"[" + (.tags | map(tostring) | join(" ")) + "]  " + .appid + ": " + .title[0:40]'
+if [ "$1" = all ]; then
+    body=$(mmsg get all-clients | jq -r ".clients[] | select(.is_visible) | (if .is_focused then \"> \" else \"\" end) + $fmt")
+else
+    body=$(mmsg get focusing-client | jq -r "$fmt")
+fi
+notify-send "Window tags" "${body:-No window}"

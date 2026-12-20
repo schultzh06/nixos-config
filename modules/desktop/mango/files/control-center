@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# control-center: fuzzel menu for system control TUIs
+
+caffeine_file=$XDG_RUNTIME_DIR/caffeine
+
+wifi_state() {
+    [[ $(nmcli radio wifi) == enabled ]] || { echo off; return; }
+    local name
+    name=$(nmcli -t -f TYPE,STATE,CONNECTION device | sed -n 's/^wifi:connected://p' | head -n1)
+    echo "${name:-disconnected}"
+}
+
+bt_state() {
+    bluetoothctl show | grep -q 'Powered: yes' || { echo off; return; }
+    local name
+    name=$(bluetoothctl devices Connected | cut -d' ' -f3- | head -n1)
+    echo "${name:-on}"
+}
+
+audio_state() {
+    wpctl get-volume @DEFAULT_AUDIO_SINK@ | \
+        awk '{ print ($3 == "[MUTED]") ? "muted" : int($2 * 100 + 0.5) "%" }'
+}
+
+power_state() { powerprofilesctl get; }
+
+caffeine_state() { [[ -e $caffeine_file ]] && echo on || echo off; }
+
+vpn_state() { [[ -e /sys/class/net/proton ]] && echo on || echo off; }
+
+wallpaper_state() { ~/.config/mango/wallpaper state; }
+
+menu() {
+    printf '%-14s%s\n' \
+        wifi "$(wifi_state)" \
+        bluetooth "$(bt_state)" \
+        audio "$(audio_state)" \
+        power-profile "$(power_state)" \
+        caffeine "$(caffeine_state)" \
+        vpn "$(vpn_state)" \
+        wallpaper "$(wallpaper_state)" \
+        session ">"
+}
+
+choice=$(menu | fuzzel --dmenu --prompt 'control> ' --lines 8 --width 35) || exit 0
+
+tui() {
+    kitty --class kitty-float -o remember_window_size=no \
+        -o initial_window_width=105c -o initial_window_height=32c -e "$@"
+}
+
+caffeine_toggle() {
+    if [[ -e $caffeine_file ]]; then rm "$caffeine_file"; else touch "$caffeine_file"; fi
+    notify-send -a control-center "Caffeine" "caffeine $(caffeine_state)"
+}
+
+power_pick() {
+    local p
+    p=$(printf '%s\n' performance balanced power-saver |
+        fuzzel --dmenu --prompt 'profile> ' --lines 3 --width 20) || return
+    powerprofilesctl set "$p"
+    notify-send -a control-center "Power Profile" "profile set to $(power_state)"
+}
+
+vpn_toggle() {
+    if [[ $(vpn_state) == on ]]; then
+        tui sudo wg-quick down proton
+    else
+        tui sudo wg-quick up proton
+    fi
+    notify-send -a control-center "VPN" "proton $(vpn_state)"
+}
+
+wallpaper_toggle() {
+    ~/.config/mango/wallpaper toggle
+    notify-send -a control-center "Wallpaper" "wallpaper $(wallpaper_state)"
+}
+
+case ${choice%% *} in
+    wifi) tui nmtui ;;
+    bluetooth) tui bluetui ;;
+    audio) tui wiremix ;;
+    power-profile) power_pick ;;
+    caffeine) caffeine_toggle ;;
+    vpn) vpn_toggle ;;
+    wallpaper) wallpaper_toggle ;;
+    session) exec ~/.config/mango/power-menu ;;
+esac

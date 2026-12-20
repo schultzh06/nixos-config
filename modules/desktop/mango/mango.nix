@@ -9,13 +9,21 @@
     };
 
     flake.modules.homeManager.mango = { pkgs, ... }: {
-        xdg.configFile."mango/config.conf".source = ./mango.conf;
+        xdg.configFile."mango" = {
+            source = ./files;
+            recursive = true;
+        };
+
         home.packages = with pkgs; [
             grim
             slurp
             satty
             cliphist
             wl-clipboard
+            jq
+            libnotify
+            playerctl
+            swaybg
         ];
     };
 }

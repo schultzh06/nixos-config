@@ -1,0 +1,4 @@
+#!/bin/sh
+# clipboard-menu: pick a cliphist entry with fuzzel and copy it again
+pick=$(cliphist list | fuzzel --dmenu --prompt 'clip> ' --width 80) || exit 0
+[ -n "$pick" ] && printf '%s' "$pick" | cliphist decode | wl-copy

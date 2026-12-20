@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40">
+  <!-- Shown on the idle lock screen. Keep it narrower than swaylock's ring, which covers it while typing. -->
+  <text x="60" y="28" text-anchor="middle" font-family="JetBrainsMono Nerd Font" font-size="24" fill="#f2f4f8">locked</text>
+</svg>
