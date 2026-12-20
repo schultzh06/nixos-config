@@ -20,6 +20,8 @@ in
             docker
             tailscale
             printing
+            dev
+            yubikey
         ];
 
         # User modules
@@ -45,6 +47,7 @@ in
             bluetooth
             spotify
             brave
+            dev
         ];
     };
 }
