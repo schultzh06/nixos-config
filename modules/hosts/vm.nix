@@ -13,6 +13,9 @@
                 home-manager.users.schultzh.imports = [
                     config.flake.modules.homeManager.mango
                     config.flake.modules.homeManager.waybar
+                    config.flake.modules.homeManager.fuzzel
+                    config.flake.modules.homeManager.mako
+                    config.flake.modules.homeManager.fonts
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
@@ -22,7 +25,7 @@
                     qemu.options = [
                         "-vga none"
                         "-device virtio-vga-gl"
-                        "-display gtk,gl=on"
+                        "-display gtk,gl=on,grab-on-hover=on"
                     ];
                 };
                 virtualisation.vmVariant.environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";

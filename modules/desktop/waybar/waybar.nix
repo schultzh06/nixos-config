@@ -10,9 +10,6 @@
         home.packages = with pkgs; [
             python3
             playerctl
-            nerd-fonts.jetbrains-mono
         ];
-
-        fonts.fontconfig.enable = true;
     };
 }
