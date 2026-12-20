@@ -5,17 +5,17 @@ img=$HOME/Pictures/wallpapers/$(cat ~/.config/theme/generated/wallpaper)
 
 start() {
     [ -f "$img" ] || { notify-send -a wallpaper Wallpaper "missing: $img"; exit 1; }
-    old=$(pgrep -x swaybg)
+    old=$(pgrep -x '\.?swaybg(-wrapped)?')
     setsid -f swaybg -i "$img" -m fill >/dev/null 2>&1
     # The old one stays until the new image is up, so there's no blank flash.
     [ -z "$old" ] || setsid -f sh -c 'sleep 1.5; kill "$@"' sh $old >/dev/null 2>&1
 }
-state() { pgrep -x swaybg >/dev/null && echo on || echo off; }
+state() { pgrep -x '\.?swaybg(-wrapped)?' >/dev/null && echo on || echo off; }
 
 case $1 in
     start) [ -e "$off" ] || start ;;
     on) rm -f "$off"; start ;;
-    off) mkdir -p "${off%/*}"; touch "$off"; pkill -x swaybg ;;
+    off) mkdir -p "${off%/*}"; touch "$off"; pkill -x '\.?swaybg(-wrapped)?' ;;
     toggle) if [ "$(state)" = on ]; then exec "$0" off; else exec "$0" on; fi ;;
     state) state ;;
     *) echo "usage: wallpaper start|on|off|toggle|state" >&2; exit 2 ;;
