@@ -1,0 +1,50 @@
+{ config, ... }:
+let
+    inherit (config.flake.modules) nixos homeManager;
+in
+{
+    flake.modules.nixos.desktop = {
+        # System modules
+        imports = with nixos; [
+            base
+            mango
+            home-manager
+            zsh
+            lock
+            audio
+            login
+            gtk
+            network
+            power
+            bluetooth
+            docker
+            tailscale
+            printing
+        ];
+
+        # User modules
+        home-manager.users.schultzh.imports = with homeManager; [
+            mango
+            waybar
+            fuzzel
+            mako
+            fonts
+            kitty
+            terminal
+            zsh
+            lock
+            audio
+            yazi
+            wallpaper
+            polkit
+            gtk
+            zathura
+            btop
+            cava
+            fastfetch
+            bluetooth
+            spotify
+            brave
+        ];
+    };
+}

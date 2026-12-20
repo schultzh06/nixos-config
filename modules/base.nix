@@ -6,7 +6,6 @@
         users.users.schultzh = {
             isNormalUser = true;
             extraGroups = [ "wheel" ];
-            initialPassword = "test";
         };
 
         nix.settings.experimental-features = [ "nix-command" "flakes" ];
