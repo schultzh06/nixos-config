@@ -9,6 +9,9 @@
             config.flake.modules.nixos.audio
             config.flake.modules.nixos.login
             config.flake.modules.nixos.gtk
+            config.flake.modules.nixos.network
+            config.flake.modules.nixos.power
+            config.flake.modules.nixos.bluetooth
 
             {
                 networking.hostName = "vm";
@@ -34,6 +37,7 @@
                     config.flake.modules.homeManager.btop
                     config.flake.modules.homeManager.cava
                     config.flake.modules.homeManager.fastfetch
+                    config.flake.modules.homeManager.bluetooth
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
