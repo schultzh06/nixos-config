@@ -6,6 +6,8 @@
             config.flake.modules.nixos.home-manager
             config.flake.modules.nixos.zsh
             config.flake.modules.nixos.lock
+            config.flake.modules.nixos.audio
+            config.flake.modules.nixos.login
 
             {
                 networking.hostName = "vm";
@@ -22,6 +24,7 @@
                     config.flake.modules.homeManager.terminal
                     config.flake.modules.homeManager.zsh
                     config.flake.modules.homeManager.lock
+                    config.flake.modules.homeManager.audio
                 ];
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
@@ -32,6 +35,9 @@
                         "-vga none"
                         "-device virtio-vga-gl"
                         "-display gtk,gl=on,grab-on-hover=on"
+                        "-audiodev pipewire,id=snd"
+                        "-device intel-hda"
+                        "-device hda-duplex,audiodev=snd"
                     ];
                 };
                 virtualisation.vmVariant.environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
