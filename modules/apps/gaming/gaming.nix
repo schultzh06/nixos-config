@@ -49,6 +49,9 @@
 
     flake.modules.homeManager.gaming = { pkgs, ... }: {
         programs.mangohud.enable = true;
+
+        xdg.configFile."/MangoHud/MangoHud.conf".source = ./MangoHud.conf;
+
         home.packages = with pkgs; [
             protonplus
             discord
