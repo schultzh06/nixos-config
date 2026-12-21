@@ -38,6 +38,7 @@ in
             audio
             yazi
             wallpaper
+            theme
             polkit
             gtk
             zathura

@@ -1,0 +1,26 @@
+# The whole swaylock config: it has no include, so settings live here too.
+daemonize
+ignore-empty-password
+show-failed-attempts
+font=JetBrainsMono Nerd Font
+indicator-radius=60
+indicator-thickness=4
+color={{base}}
+image=~/.config/theme/generated/swaylock.svg
+scaling=center
+inside-color={{base}}
+ring-color={{surface1}}
+line-uses-inside
+separator-color={{base}}
+key-hl-color={{accent}}
+bs-hl-color={{red}}
+text-color={{text}}
+inside-ver-color={{base}}
+ring-ver-color={{blue}}
+text-ver-color={{text}}
+inside-wrong-color={{base}}
+ring-wrong-color={{red}}
+text-wrong-color={{red}}
+inside-clear-color={{base}}
+ring-clear-color={{yellow}}
+text-clear-color={{text}}

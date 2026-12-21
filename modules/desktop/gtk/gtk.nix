@@ -27,14 +27,10 @@
 
             gtk3.extraCss = "@import 'colors.css';";
             gtk4.extraCss = ''
-                @import 'libadwaita.css';
+                @import '../theme/generated/gtk4.css';
                 @import 'colors.css';
             '';
         };
-
-        xdg.configFile."gtk-3.0/colors.css".source = ./colors.css;
-        xdg.configFile."gtk-4.0/colors.css".source = ./colors.css;
-        xdg.configFile."gtk-4.0/libadwaita.css".source = ./libadwaita.css;
 
         home.pointerCursor = {
             enable = true;

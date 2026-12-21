@@ -1,0 +1,4 @@
+background-color=#{{base}}
+text-color=#{{text}}
+border-color=#{{accent}}
+progress-color=over #{{surface1}}

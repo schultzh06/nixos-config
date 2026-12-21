@@ -1,10 +1,5 @@
 # Colors come from ~/.config/theme
-background-color=#161616
-text-color=#f2f4f8
-border-color=#78a9ff
-progress-color=over #353535
-
-#include=~/.config/theme/generated/mako
+include=~/.config/theme/generated/mako
 font=JetBrainsMono Nerd Font 10
 border-radius=0
 border-size=2

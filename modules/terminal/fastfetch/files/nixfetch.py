@@ -40,7 +40,7 @@ BUILD = 0.8          # seconds of the build-in at the start
 
 # Gradient stops, ping-ponged so the cycle has no seam.
 # Written by the theme switcher: six stops, then the shimmer colour.
-with open(os.path.join(HERE, "logo-colors")) as _f:
+with open(os.path.expanduser("~/.config/theme/generated/logo-colors")) as _f:
     *PALETTE, SHINE = _f.read().split()
 
 

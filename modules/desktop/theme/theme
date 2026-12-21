@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Switch the color theme: `theme` picks with fuzzel, `theme NAME` sets it.
+
+palettes/NAME.toml + templates/* -> generated/*, then running apps reload.
+In templates, {{slot}} is the hex without '#' and {{slot.rgb}} is R;G;B.
+After editing a template, run `theme NAME` again to apply it.
+"""
+
+import os, re, shutil, subprocess, sys, time
+import tomllib
+from pathlib import Path
+
+ROOT = Path.home() / ".config/theme"
+GEN = ROOT / "generated"
+CURRENT = ROOT / "current"
+SWATCHES = Path.home() / ".cache/theme-swatches"
+VSCODE = Path.home() / ".config/Code/User/settings.json"
+
+
+def render(text, pal, where):
+    def slot(m):
+        if m[1] not in pal:
+            sys.exit(f"theme: {where}: palette has no '{m[1]}'")
+        v = pal[m[1]]
+        return ";".join(str(b) for b in bytes.fromhex(v)) if m[2] else v
+
+    return re.sub(r"\{\{(\w+)(\.rgb)?\}\}", slot, text)
+
+
+def run(*cmd):
+    """Reload one app; it's fine if that app isn't running or installed."""
+    try:
+        subprocess.run(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def swatch(name):
+    """A 3x3 tile of the palette's main colors, as an icon for fuzzel."""
+    pal = tomllib.loads((ROOT / "palettes" / f"{name}.toml").read_text())
+    slots = "base surface1 text accent red yellow green teal blue".split()
+    cells = "".join(
+        f'<rect x="{i % 3 * 20}" y="{i // 3 * 20}" width="20" height="20" fill="#{pal[s]}"/>'
+        for i, s in enumerate(slots)
+    )
+    SWATCHES.mkdir(parents=True, exist_ok=True)
+    svg = SWATCHES / f"{name}.svg"
+    svg.write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">{cells}</svg>'
+    )
+    return svg
+
+
+def set_vscode(theme, path=VSCODE):
+    """Change only the colorTheme line: VS Code writes to this file too, and
+    it has comments, so it can't be a template or go through json."""
+    if not theme or not path.exists():
+        return
+    path = path.resolve()  # write through a symlink instead of replacing it
+    old = path.read_bytes().decode()
+    new, found = re.subn(
+        r'^(\s*"workbench\.colorTheme"\s*:\s*)"[^"\n]*"',
+        lambda m: f'{m[1]}"{theme}"',
+        old,
+        count=1,
+        flags=re.M,
+    )
+    if not found:
+        print("theme: no workbench.colorTheme in VS Code's settings, skipped", file=sys.stderr)
+        return
+    if new == old:
+        return
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_bytes(new.encode())
+    shutil.copymode(path, tmp)
+    tmp.replace(path)
+
+
+def set_gtk():
+    """Install Breeze's colors for GTK.
+
+    KDE's kded6 rewrites colors.css whenever it starts, also outside Plasma,
+    and running GTK 3 apps reload that file. So it has to be this file, and it
+    is read-only to keep KDE's version out. settings.ini belongs to Home
+    Manager, so light/dark comes only from gsettings."""
+    css = (GEN / "gtk-colors.css").read_text()
+    for d in ("gtk-3.0", "gtk-4.0"):
+        path = ROOT.parent / d / "colors.css"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():
+            path.unlink()
+        # Written in place: GTK's file monitor follows this file.
+        if path.exists():
+            path.chmod(0o644)
+        path.write_text(css)
+        path.chmod(0o444)
+
+
+def main():
+    names = sorted(p.stem for p in (ROOT / "palettes").glob("*.toml"))
+    now = CURRENT.read_text().strip() if CURRENT.exists() else ""
+    if len(sys.argv) > 1:
+        name = sys.argv[1]
+    else:
+        names.sort(key=lambda n: n != now)
+        menu = "\n".join(
+            f"{n}{' *' if n == now else ''}\0icon\x1f{swatch(n)}" for n in names
+        )
+        pick = subprocess.run(
+            [
+                "fuzzel",
+                "--dmenu",
+                "--prompt",
+                "theme> ",
+                "--config",
+                str(ROOT / "picker.ini"),
+            ],
+            input=menu,
+            text=True,
+            stdout=subprocess.PIPE,
+            check=False,
+        )
+        name = pick.stdout.strip().removesuffix(" *")
+        if not name:
+            return
+    if name not in names:
+        sys.exit(f"theme: no '{name}'. Available: {', '.join(sorted(names))}")
+
+    pal = tomllib.loads((ROOT / "palettes" / f"{name}.toml").read_text())
+    # Render everything before writing, so a mistake can't leave a half-switched theme.
+    out = {
+        t.name: render(t.read_text(), pal, t.name)
+        for t in sorted((ROOT / "templates").iterdir())
+    }
+    GEN.mkdir(exist_ok=True)
+    for fn, text in out.items():
+        tmp = GEN / f".{fn}.tmp"
+        tmp.write_text(text)
+        tmp.replace(GEN / fn)
+    CURRENT.write_text(name + "\n")
+
+    # fastfetch's logo is pre-rendered, so redraw it in the new colors.
+    run(sys.executable, "-I", str(ROOT.parent / "fastfetch/nixfetch.py"), "--write-logo")
+
+    # Open VS Code windows pick this up by themselves.
+    set_vscode(pal.get("vscode"))
+    set_gtk()
+
+    if os.environ.get("THEME_NO_RELOAD"):
+        return
+    run("mmsg", "dispatch", "reload_config")
+    run("pkill", "-USR2", "-x", "waybar")
+    run("pkill", "-USR1", "-x", "kitty")
+    # Only in mango: in Plasma, swaybg would cover Plasma's own wallpaper.
+    if os.environ.get("XDG_CURRENT_DESKTOP") == "mango":
+        run(str(ROOT.parent / "mango/wallpaper"), "start")
+    run("makoctl", "reload")
+    run("systemctl", "--user", "try-restart", "wob.service")
+    run("tmux", "source-file", str(GEN / "tmux.conf"))
+    run("pkill", "-USR1", "-x", "cava")
+    # libadwaita apps and browsers read light/dark from here.
+    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", f"prefer-{pal['mode']}")
+    # Brave only rereads GTK's colors when the theme's name changes, so flip it
+    # for a moment. Both names use our colors.css and look the same.
+    gtk_theme = ("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme")
+    run(*gtk_theme, "Breeze-Dark")
+    time.sleep(0.2)
+    run(*gtk_theme, "Breeze")
+
+
+main()

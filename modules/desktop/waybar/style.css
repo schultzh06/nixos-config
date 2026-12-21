@@ -1,18 +1,4 @@
-@define-color base #161616;
-@define-color mantle #0c0c0c;
-@define-color crust #080808;
-@define-color surface0 #2a2a2a;
-@define-color surface1 #353535;
-@define-color overlay0 #6e6f70;
-@define-color subtext0 #a3a5a8;
-@define-color text #f2f4f8;
-@define-color red #ee5396;
-@define-color peach #ff7eb6;
-@define-color yellow #08bdba;
-@define-color green #25be6a;
-@define-color teal #3ddbd9;
-@define-color blue #33b1ff;
-@define-color accent #78a9ff;
+@import url("../theme/generated/waybar.css");
 /* Colors come from ~/.config/theme */
 
 * {

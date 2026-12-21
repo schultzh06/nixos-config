@@ -12,7 +12,6 @@
 
     flake.modules.homeManager.audio = { pkgs, ... }: {
         services.wob.enable = true;
-        xdg.configFile."wob/wob.ini".source = ./wob.ini;
 
         home.packages = with pkgs; [
             wiremix

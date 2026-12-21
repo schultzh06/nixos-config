@@ -1,0 +1,7 @@
+# One color per bar, sweeping across the theme. Linked as cava/themes/current.
+[color]
+horizontal_gradient = 1
+horizontal_gradient_color_1 = '#{{teal}}'
+horizontal_gradient_color_2 = '#{{accent}}'
+horizontal_gradient_color_3 = '#{{peach}}'
+horizontal_gradient_color_4 = '#{{yellow}}'

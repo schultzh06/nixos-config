@@ -1,0 +1,172 @@
+# yazi/theme.toml is a symlink to the generated copy of this file.
+
+[mgr]
+cwd = { fg = "#{{teal}}" }
+
+# Find
+find_keyword  = { fg = "#{{yellow}}", bold = true, italic = true, underline = true }
+find_position = { fg = "#{{peach}}", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied   = { fg = "#{{green}}", bg = "#{{green}}" }
+marker_cut      = { fg = "#{{red}}", bg = "#{{red}}" }
+marker_marked   = { fg = "#{{teal}}", bg = "#{{teal}}" }
+marker_selected = { fg = "#{{yellow}}", bg = "#{{yellow}}" }
+
+# Count
+count_copied   = { fg = "#{{base}}", bg = "#{{green}}" }
+count_cut      = { fg = "#{{base}}", bg = "#{{red}}" }
+count_selected = { fg = "#{{base}}", bg = "#{{yellow}}" }
+
+syntect_theme = "~/.config/theme/generated/yazi.tmTheme"
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#{{overlay0}}" }
+
+[tabs]
+# square ends
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+active   = { fg = "#{{base}}", bg = "#{{accent}}", bold = true }
+inactive = { fg = "#{{accent}}", bg = "#{{surface0}}" }
+
+[indicator]
+parent  = { fg = "#{{text}}", bg = "#{{surface0}}" }
+current = { fg = "#{{base}}", bg = "#{{accent}}", bold = true }
+preview = { fg = "#{{text}}", bg = "#{{surface0}}" }
+# solid blocks: square ends that keep the highlighted row lined up with the rest
+padding = { open = "█", close = "█" }
+
+[mode]
+
+normal_main = { fg = "#{{base}}", bg = "#{{accent}}", bold = true }
+normal_alt  = { fg = "#{{accent}}", bg = "#{{surface0}}" }
+
+# Select mode
+select_main = { fg = "#{{base}}", bg = "#{{teal}}", bold = true }
+select_alt  = { fg = "#{{teal}}", bg = "#{{surface0}}" }
+
+# Unset mode
+unset_main = { fg = "#{{base}}", bg = "#{{peach}}", bold = true }
+unset_alt  = { fg = "#{{peach}}", bg = "#{{surface0}}" }
+
+[status]
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Permissions
+perm_sep   = { fg = "#{{overlay0}}" }
+perm_type  = { fg = "#{{accent}}" }
+perm_read  = { fg = "#{{yellow}}" }
+perm_write = { fg = "#{{red}}" }
+perm_exec  = { fg = "#{{green}}" }
+
+# Progress
+progress_label  = { fg = "#{{text}}", bold = true }
+progress_normal = { fg = "#{{green}}", bg = "#{{surface1}}" }
+progress_error  = { fg = "#{{yellow}}", bg = "#{{red}}" }
+
+[pick]
+border   = { fg = "#{{accent}}" }
+active   = { fg = "#{{peach}}", bold = true }
+inactive = {}
+
+[input]
+border   = { fg = "#{{accent}}" }
+title    = {}
+value    = {}
+selected = { reversed = true }
+
+[cmp]
+border = { fg = "#{{accent}}" }
+
+[tasks]
+border  = { fg = "#{{accent}}" }
+title   = {}
+hovered = { fg = "#{{peach}}", bold = true }
+
+[which]
+border          = { fg = "#{{accent}}" }
+cand            = { fg = "#{{teal}}" }
+rest            = { fg = "#{{overlay1}}" }
+desc            = { fg = "#{{peach}}" }
+separator       = "  "
+separator_style = { fg = "#{{surface2}}" }
+
+[help]
+border  = { fg = "#{{accent}}" }
+chord   = { fg = "#{{teal}}" }
+action  = { fg = "#{{text}}" }
+hovered = { reversed = true, bold = true }
+
+[confirm]
+border  = { fg = "#{{accent}}" }
+title   = { fg = "#{{accent}}" }
+btn_yes = { fg = "#{{base}}", bg = "#{{accent}}" }
+btn_no  = {}
+
+[spot]
+border   = { fg = "#{{accent}}" }
+title    = { fg = "#{{accent}}" }
+tbl_col  = { fg = "#{{teal}}" }
+tbl_cell = { fg = "#{{peach}}", bg = "#{{surface1}}" }
+
+[notify]
+title_info  = { fg = "#{{green}}" }
+title_warn  = { fg = "#{{yellow}}" }
+title_error = { fg = "#{{red}}" }
+
+[filetype]
+
+rules = [
+	# Image
+	{ mime = "**/image/*", fg = "#{{teal}}" },
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "#{{yellow}}" },
+	# Archive
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#{{peach}}" },
+	# Document
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "#{{green}}" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "#{{overlay1}}" },
+	# Fallback
+	{ url = "*", fg = "#{{text}}" },
+	{ url = "*/", fg = "#{{blue}}" },
+]
+
+[icon]
+
+dirs = [
+	{ name = ".config", text = "", fg = "#{{peach}}" },
+	{ name = ".git", text = "", fg = "#{{teal}}" },
+	{ name = ".github", text = "", fg = "#{{blue}}" },
+	{ name = ".npm", text = "", fg = "#{{blue}}" },
+	{ name = "Desktop", text = "", fg = "#{{teal}}" },
+	{ name = "Development", text = "", fg = "#{{teal}}" },
+	{ name = "Documents", text = "", fg = "#{{teal}}" },
+	{ name = "Downloads", text = "", fg = "#{{teal}}" },
+	{ name = "Library", text = "", fg = "#{{teal}}" },
+	{ name = "Movies", text = "", fg = "#{{teal}}" },
+	{ name = "Music", text = "", fg = "#{{teal}}" },
+	{ name = "Pictures", text = "", fg = "#{{teal}}" },
+	{ name = "Public", text = "", fg = "#{{teal}}" },
+	{ name = "Videos", text = "", fg = "#{{teal}}" },
+]
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#{{text}}" },
+	{ if = "link", text = "", fg = "#{{overlay0}}" },
+	{ if = "block", text = "", fg = "#{{peach}}" },
+	{ if = "char", text = "", fg = "#{{peach}}" },
+	{ if = "fifo", text = "", fg = "#{{peach}}" },
+	{ if = "sock", text = "", fg = "#{{peach}}" },
+	{ if = "sticky", text = "", fg = "#{{peach}}" },
+	{ if = "dummy", text = "", fg = "#{{red}}" },
+
+	# Fallback
+	{ if = "dir & hovered", text = "", fg = "#{{blue}}" },
+	{ if = "dir", text = "", fg = "#{{blue}}" },
+	{ if = "exec", text = "", fg = "#{{green}}" },
+	{ if = "!dir", text = "", fg = "#{{text}}" },
+]

@@ -1,6 +1,8 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  // Edit ~/.config/theme/templates/fastfetch.jsonc, then rerun settheme.
   "logo": {
+    // Rendered by nixfetch.py --write-logo (nixfetch animates it).
     "type": "file-raw",
     "source": "~/.config/fastfetch/nix.raw",
     "width": 43,
@@ -10,17 +12,17 @@
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "#78a9ff",
-      "title": "#78a9ff",
-      "output": "#f2f4f8",
-      "separator": "#6e6f70"
+      "keys": "#{{accent}}",
+      "title": "#{{accent}}",
+      "output": "#{{text}}",
+      "separator": "#{{overlay0}}"
     },
     "key": { "width": 4 }
   },
   "modules": [
     {
       "type": "title",
-      "color": { "user": "#ff7eb6", "at": "#6e6f70", "host": "#78a9ff" }
+      "color": { "user": "#{{peach}}", "at": "#{{overlay0}}", "host": "#{{accent}}" }
     },
     { "type": "separator", "string": "─" },
     { "type": "os",       "key": "󱄅", "format": "{name} {arch}" },
@@ -31,7 +33,7 @@
     { "type": "shell",    "key": "" },
     { "type": "display",  "key": "" },
     { "type": "wm",       "key": "" },
-    { "type": "command",  "key": "", "text": "echo carbonfox" },
+    { "type": "command",  "key": "", "text": "cat ~/.config/theme/current" },  // settheme's theme; the theme module is blank in mango
     { "type": "icons",    "key": "" },
     { "type": "terminal", "key": "" },
     { "type": "cpu",      "key": "" },
