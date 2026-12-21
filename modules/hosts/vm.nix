@@ -12,6 +12,7 @@
 
                 # Options here to make it play nice with graphics and actually draw correctly. Tested on arch-matx with full amd
                 virtualisation.vmVariant.virtualisation = {
+                    diskImage = null;
                     memorySize = 4096;
                     cores = 4;
                     qemu.options = [
@@ -22,6 +23,10 @@
                         "-device intel-hda"
                         "-device hda-duplex,audiodev=snd"
                     ];
+                    sharedDirectories.nixos = {
+                        source = "/home/schultzh/nixos";
+                        target = "/home/schultzh/nixos";
+                    };
                 };
                 virtualisation.vmVariant.environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
             }
