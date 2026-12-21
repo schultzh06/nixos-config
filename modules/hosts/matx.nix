@@ -16,6 +16,8 @@
 
         hardware.enableRedistributableFirmware = true;
         hardware.cpu.amd.updateMicrocode = true;
+        # Load the GPU driver in the initrd so the boot splash gets native resolution
+        hardware.amdgpu.initrd.enable = true;
         hardware.graphics = {
             enable = true;
             enable32Bit = true;

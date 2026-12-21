@@ -13,6 +13,7 @@ in
             lock
             audio
             login
+            plymouth
             gtk
             network
             power

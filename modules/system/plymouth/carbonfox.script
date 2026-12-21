@@ -1,0 +1,325 @@
+# Plymouth script theme. Colors come from the palette, filled in by plymouth.nix.
+# Refresh runs at 50 Hz.
+
+Window.SetBackgroundTopColor(@base@);
+Window.SetBackgroundBottomColor(@base@);
+
+FONT = "JetBrains Mono 13";
+SMALL = "JetBrains Mono 11";
+
+pixel.accent = Image("accent.png");
+pixel.track = Image("track.png");
+pixel.cursor = Image("cursor.png");
+
+# "boot" until a password or question is asked, then "prompt"
+mode = "boot";
+frame = 0;
+
+#------------------------------ Logo ------------------------------
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+
+#------------------------------ Loader ------------------------------
+# A row of cells with a lit block bouncing across it, trailing off behind.
+
+CELLS = 12;
+CELL_W = 10;
+CELL_H = 14;
+CELL_GAP = 4;
+STEP_FRAMES = 4;
+
+cell_track = pixel.track.Tile(CELL_W, CELL_H);
+cell_lit = pixel.accent.Tile(CELL_W, CELL_H);
+
+for (i = 0; i < CELLS; i++)
+  {
+    loader.track[i] = Sprite(cell_track);
+    loader.lit[i] = Sprite(cell_lit);
+    loader.lit[i].SetOpacity(0);
+    loader.glow[i] = 0;
+  }
+
+loader.head = 0;
+loader.direction = 1;
+
+fun loader_show(visible)
+  {
+    for (i = 0; i < CELLS; i++)
+      {
+        loader.track[i].SetOpacity(visible);
+        loader.lit[i].SetOpacity(visible * loader.glow[i]);
+      }
+  }
+
+fun loader_tick()
+  {
+    if (frame % STEP_FRAMES == 0)
+      {
+        loader.head += loader.direction;
+        if (loader.head >= CELLS - 1) loader.direction = -1;
+        if (loader.head <= 0) loader.direction = 1;
+      }
+
+    for (i = 0; i < CELLS; i++)
+      {
+        if (i == loader.head) loader.glow[i] = 1;
+        else loader.glow[i] *= 0.93;
+        loader.lit[i].SetOpacity(loader.glow[i]);
+      }
+  }
+
+#------------------------------ Prompt box ------------------------------
+#   ┌─ passphrase ───────────────┐
+#   │ > *****█                   │
+#   └────────────────────────────┘
+#   Please enter passphrase for disk ...
+
+BOX_W = 520;
+BOX_H = 56;
+PAD = 18;
+
+line_h = pixel.accent.Tile(BOX_W, 1);
+line_v = pixel.accent.Tile(1, BOX_H);
+
+box.top = Sprite(line_h);
+box.bottom = Sprite(line_h);
+box.left = Sprite(line_v);
+box.right = Sprite(line_v);
+box.title = Sprite();
+box.arrow_image = Image.Text(">", @accent@, 1, FONT);
+box.arrow = Sprite(box.arrow_image);
+box.input = Sprite();
+box.input_width = 0;
+box.cursor_image = pixel.cursor.Tile(10, 20);
+box.cursor = Sprite(box.cursor_image);
+box.hint = Sprite();
+box.warning = Sprite();
+
+# Splits the top border in two, leaving a gap for the title
+fun box_set_title(text)
+  {
+    box.title_image = Image.Text(text, @accent@, 1, FONT);
+    box.title.SetImage(box.title_image);
+    gap = box.title_image.GetWidth() + 16;
+    box.top.SetImage(pixel.accent.Tile(TITLE_X - 8, 1));
+    box.top_rest.SetImage(pixel.accent.Tile(BOX_W - TITLE_X + 8 - gap, 1));
+    box.top_rest_x = TITLE_X - 8 + gap;
+  }
+
+TITLE_X = 22;
+box.top_rest = Sprite();
+box_set_title("passphrase");
+
+fun box_show(visible)
+  {
+    box.top.SetOpacity(visible);
+    box.top_rest.SetOpacity(visible);
+    box.bottom.SetOpacity(visible);
+    box.left.SetOpacity(visible);
+    box.right.SetOpacity(visible);
+    box.title.SetOpacity(visible);
+    box.arrow.SetOpacity(visible);
+    box.input.SetOpacity(visible);
+    box.cursor.SetOpacity(visible);
+    box.hint.SetOpacity(visible);
+    box.warning.SetOpacity(visible);
+  }
+
+#------------------------------ Layout ------------------------------
+
+message.sprite = Sprite();
+message.image = NULL;
+
+fun center_x(image)
+  {
+    return Math.Int(Window.GetX() + Window.GetWidth() / 2 - image.GetWidth() / 2);
+  }
+
+fun layout()
+  {
+    middle_x = Window.GetX() + Window.GetWidth() / 2;
+    middle_y = Window.GetY() + Window.GetHeight() / 2;
+    below = Math.Int(middle_y + logo.image.GetHeight() / 2 + 60);
+
+    logo.sprite.SetPosition(center_x(logo.image), Math.Int(middle_y - logo.image.GetHeight() / 2), 1);
+
+    row = CELLS * CELL_W + (CELLS - 1) * CELL_GAP;
+    left = Math.Int(middle_x - row / 2);
+    for (i = 0; i < CELLS; i++)
+      {
+        x = left + i * (CELL_W + CELL_GAP);
+        loader.track[i].SetPosition(x, below, 1);
+        loader.lit[i].SetPosition(x, below, 2);
+      }
+
+    x = Math.Int(middle_x - BOX_W / 2);
+    y = below;
+    line = y + BOX_H / 2;
+    box.top.SetPosition(x, y, 10);
+    box.top_rest.SetPosition(x + box.top_rest_x, y, 10);
+    box.bottom.SetPosition(x, y + BOX_H - 1, 10);
+    box.left.SetPosition(x, y, 10);
+    box.right.SetPosition(x + BOX_W - 1, y, 10);
+    box.title.SetPosition(x + TITLE_X, Math.Int(y - box.title_image.GetHeight() / 2), 11);
+    box.arrow.SetPosition(x + PAD, Math.Int(line - box.arrow_image.GetHeight() / 2), 11);
+
+    input_x = x + PAD + box.arrow_image.GetWidth() + 12;
+    if (box.input_image)
+      box.input.SetPosition(input_x, Math.Int(line - box.input_image.GetHeight() / 2), 11);
+    box.cursor.SetPosition(input_x + box.input_width, Math.Int(line - box.cursor_image.GetHeight() / 2), 11);
+
+    if (box.hint_image)
+      box.hint.SetPosition(center_x(box.hint_image), y + BOX_H + 16, 11);
+    if (box.warning_image)
+      box.warning.SetPosition(center_x(box.warning_image), y + BOX_H + 44, 11);
+
+    if (message.image)
+      message.sprite.SetPosition(center_x(message.image), y + BOX_H + 76, 11);
+  }
+
+#------------------------------ Prompt callbacks ------------------------------
+
+last_prompt = "";
+retry = 0;
+caps = 0;
+
+fun update_warning()
+  {
+    text = "";
+    if (retry) text = "incorrect, try again";
+    if (caps) text = "caps lock is on";
+    if (retry && caps) text = "incorrect, try again (caps lock is on)";
+
+    if (text == "")
+      {
+        box.warning_image = NULL;
+        box.warning.SetImage(Image.Text(" ", @red@, 1, SMALL));
+      }
+    else
+      {
+        box.warning_image = Image.Text(text, @red@, 1, SMALL);
+        box.warning.SetImage(box.warning_image);
+      }
+  }
+
+fun show_prompt(title, prompt, input)
+  {
+    if (mode != "prompt")
+      {
+        # Being asked the same thing twice means the first answer was wrong
+        global.retry = 0;
+        if (prompt == last_prompt) global.retry = 1;
+        global.last_prompt = prompt;
+        global.mode = "prompt";
+        global.caps = Plymouth.GetCapslockState();
+
+        box_set_title(title);
+        box.hint_image = Image.Text(prompt, @dim@, 1, SMALL);
+        box.hint.SetImage(box.hint_image);
+        update_warning();
+        loader_show(0);
+        box_show(1);
+      }
+
+    if (input == "")
+      {
+        box.input_image = NULL;
+        box.input_width = 0;
+        box.input.SetOpacity(0);
+      }
+    else
+      {
+        box.input_image = Image.Text(input, @text@, 1, FONT);
+        box.input_width = box.input_image.GetWidth() + 2;
+        box.input.SetImage(box.input_image);
+        box.input.SetOpacity(1);
+      }
+
+    # Keep the cursor solid while typing
+    global.frame = 0;
+    layout();
+  }
+
+# Long input stops growing at the edge of the box
+MAX_CHARS = 40;
+
+fun on_password(prompt, bullets)
+  {
+    stars = "";
+    for (i = 0; i < bullets && i < MAX_CHARS; i++) stars += "*";
+    show_prompt("passphrase", prompt, stars);
+  }
+
+fun on_question(prompt, entry)
+  {
+    text = String(entry);
+    if (text.Length() > MAX_CHARS)
+      text = text.SubString(text.Length() - MAX_CHARS, text.Length());
+    show_prompt("input", prompt, text);
+  }
+
+fun on_normal()
+  {
+    global.mode = "boot";
+    box_show(0);
+    loader_show(1);
+  }
+
+#------------------------------ Messages (fsck etc.) ------------------------------
+
+fun on_message(text)
+  {
+    message.image = Image.Text(text, @dim@, 1, SMALL);
+    message.sprite.SetImage(message.image);
+    message.sprite.SetOpacity(1);
+    layout();
+  }
+
+fun on_hide_message(text)
+  {
+    message.sprite.SetOpacity(0);
+  }
+
+#------------------------------ Main loop ------------------------------
+
+screen_w = 0;
+screen_h = 0;
+
+fun on_refresh()
+  {
+    global.frame++;
+
+    # The resolution can change when the GPU driver takes over
+    if (Window.GetWidth() != screen_w || Window.GetHeight() != screen_h)
+      {
+        global.screen_w = Window.GetWidth();
+        global.screen_h = Window.GetHeight();
+        layout();
+      }
+
+    if (mode == "prompt")
+      {
+        # Half a second on, half a second off
+        if (frame % 50 < 25) box.cursor.SetOpacity(1);
+        else box.cursor.SetOpacity(0);
+
+        if (Plymouth.GetCapslockState() != caps)
+          {
+            global.caps = Plymouth.GetCapslockState();
+            update_warning();
+            layout();
+          }
+      }
+    else loader_tick();
+  }
+
+box_show(0);
+layout();
+
+Plymouth.SetRefreshFunction(on_refresh);
+Plymouth.SetDisplayNormalFunction(on_normal);
+Plymouth.SetDisplayPasswordFunction(on_password);
+Plymouth.SetDisplayQuestionFunction(on_question);
+Plymouth.SetDisplayMessageFunction(on_message);
+Plymouth.SetHideMessageFunction(on_hide_message);
