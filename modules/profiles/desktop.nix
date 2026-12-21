@@ -22,6 +22,7 @@ in
             printing
             dev
             yubikey
+            gaming
         ];
 
         # User modules
@@ -50,6 +51,7 @@ in
             brave
             dev
             fetch
+            gaming
         ];
     };
 }
