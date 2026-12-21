@@ -1,5 +1,6 @@
-# NixOS
-Dendritic NixOS cfg by Hayden Schultz
+# NixOS-Config
+
+Dendritic NixOS configuartion by Hayden Schultz
 
 ## Layout
 

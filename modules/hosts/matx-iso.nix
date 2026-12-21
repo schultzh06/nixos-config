@@ -12,7 +12,7 @@
                     ];
                     boot.supportedFilesystems.btrfs = true;
 
-                    users.users.schultzh.initialPassword = "test";
+                    users.users.schultzh.initialPassword = "changeme";
                     environment.etc."nixos-config".source = inputs.self;
                     environment.etc."nixos-system".source =
                         config.flake.nixosConfigurations.matx.config.system.build.toplevel;
