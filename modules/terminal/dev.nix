@@ -1,11 +1,11 @@
-{
+{ inputs, ... }: {
     flake.modules.nixos.dev = {
         programs.nix-ld.enable = true;
     };
 
     flake.modules.homeManager.dev = { pkgs, ... }: {
         home.packages = with pkgs; [
-            claude-code
+            inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
             vscode
             nodejs
             pnpm
