@@ -210,6 +210,18 @@ vim.lsp.config("lua_ls", {
     settings = { Lua = {} },
 })
 
+vim.lsp.config("pyright", {
+    settings = {
+        python = { analysis = { typeCheckingMode = "off" } },
+    },
+    before_init = function(_, config)
+        local python = (config.root_dir or vim.fn.getcwd()) .. "/.venv/bin/python"
+        if vim.uv.fs_stat(python) then
+            config.settings.python.pythonPath = python
+        end
+    end,
+})
+
 local flake = '(builtins.getFlake "/home/schultzh/nixos")'
 local nixos_opts = flake .. ".nixosConfigurations.vm.options"
 vim.lsp.config("nixd", {
