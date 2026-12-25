@@ -51,6 +51,7 @@ PanelWindow {
                 height: parent.height
                 Start { bar: bar }
                 Tags { bar: bar; monitor: window.monitor }
+                Scratchpad { bar: bar; monitor: window.monitor }
                 Layout { bar: bar; monitor: window.monitor }
                 NowPlaying { bar: bar }
             }

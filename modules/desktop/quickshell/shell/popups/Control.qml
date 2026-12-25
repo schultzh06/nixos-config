@@ -199,7 +199,7 @@ Popup {
             onSelectedChanged: sure = false
             onActivated: {
                 if (index >= 2 && !sure) { sure = true; return; }
-                const commands = ["swaylock -f", "swaylock -f && systemctl suspend", "mmsg dispatch quit",
+                const commands = ["lock", "lock && systemctl suspend", "mmsg dispatch quit",
                     "systemctl reboot", "systemctl poweroff"];
                 Quickshell.execDetached(["sh", "-c", commands[index]]);
                 Ui.control = false;

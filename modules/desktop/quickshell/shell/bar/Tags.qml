@@ -17,11 +17,12 @@ Row {
         Segment {
             id: tag
             required property var modelData
+            required property int index
             readonly property bool active: modelData.is_active
             readonly property color ink: active ? Theme.c.base : modelData.is_urgent ? Theme.c.red
                 : hovered ? Theme.c.text : Theme.label
             bar: root.bar
-            divider: false
+            divider: index === 0 // only before the first tag
             color: active ? Theme.c.accent : hovered ? Theme.c.surface0 : "transparent"
 
             tipTitle: `tag ${modelData.index}`

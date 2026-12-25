@@ -17,6 +17,7 @@
         home.packages = with pkgs; [
             grim
             slurp
+            still
             satty
             cliphist
             wl-clipboard

@@ -3,8 +3,8 @@
 choice=$(printf '%s\n' lock suspend logout reboot shutdown |
     ~/.config/mango/menu power --lines 5 --width 20) || exit 0
 case $choice in
-    lock) swaylock -f ;;
-    suspend) swaylock -f && systemctl suspend ;;
+    lock) lock ;;
+    suspend) lock && systemctl suspend ;;
     logout) if [ -n "$LABWC_PID" ]; then labwc --exit; else mmsg dispatch quit; fi ;;
     reboot) systemctl reboot ;;
     shutdown) systemctl poweroff ;;

@@ -80,5 +80,6 @@ Singleton {
         function dismiss(): void { root.hidePopups(); }
         function clear(): void { root.clear(); }
         function dnd(): void { root.dnd = !root.dnd; }
+        function unread(): int { return root.unread; } // for the lock screen
     }
 }

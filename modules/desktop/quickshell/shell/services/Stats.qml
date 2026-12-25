@@ -8,7 +8,7 @@ Singleton {
     id: root
 
     readonly property int interval: 2000
-    readonly property int samples: 10 // history kept for the graphs, two per character
+    property int samples: 10 // history kept for the graphs, two per character
 
     // loads are 0..1, histories are oldest first
     property real cpu: 0

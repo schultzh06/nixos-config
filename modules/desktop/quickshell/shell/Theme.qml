@@ -15,7 +15,7 @@ Singleton {
     readonly property real cell: metrics.advanceWidth("0")
     readonly property int barHeight: 28
     readonly property real opacity: 0.8
-    readonly property bool wideVisualizer: true // across the whole bar, or just behind the song
+    readonly property bool wideVisualizer: false // across the whole bar, or just behind the song
     // labels, brighter when the visualizer runs behind them
     readonly property color label: wideVisualizer ? colors.subtext0 : colors.overlay1
 

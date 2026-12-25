@@ -10,23 +10,25 @@ import "../services/Match.js" as Match
 
 // Turns the bar into a prompt, with the matches in a box above it and the best
 // one nearest, like fzf. `run>` starts apps, does sums, and runs !commands in a
-// terminal. The `menu` script uses it to pick from any list.
+// terminal. `scratch>` picks a scratchpad or a minimized window. The `menu` script
+// uses it for any list.
 PanelWindow {
     id: root
 
     readonly property var what: Ui.prompt ?? ({ title: "" })
     readonly property bool isMenu: what.dir !== undefined
+    readonly property bool isRun: what.title === "run" && !isMenu
     readonly property string scripts: Quickshell.env("HOME") + "/.config/mango/"
     readonly property int rows: 14
     property int selected: 0 // into `matches`, 0 is the best
     property int first: 0 // the match on the lowest row
     readonly property string query: input.text
 
-    // Entries are { text, icon, image, preview, raw } for menus, or { text, note, run, id }.
-    readonly property var entries: isMenu ? menuEntries() : runEntries()
+    // Entries are { text, icon, image, preview, raw } for menus, or { text, note, run, id, section }.
+    readonly property var entries: isMenu ? menuEntries() : isRun ? runEntries() : scratchEntries()
     readonly property var matches: {
         const q = query.trim();
-        if (!isMenu && q.startsWith("!")) {
+        if (isRun && q.startsWith("!")) {
             const command = q.slice(1).trim();
             return command ? [{ text: command, note: "run in a terminal", run: () => terminal(command) }] : [];
         }
@@ -39,7 +41,7 @@ PanelWindow {
                 .sort((a, b) => b.s - a.s || (b.e.uses ?? 0) - (a.e.uses ?? 0) || a.i - b.i)
                 .map(m => m.e);
         }
-        const sum = isMenu ? null : Calc.calc(q);
+        const sum = isRun ? Calc.calc(q) : null;
         if (sum !== null)
             found = [{ text: `= ${sum}`, note: "enter copies", run: () => Quickshell.execDetached(["wl-copy", sum]) }, ...found];
         return found;
@@ -57,6 +59,24 @@ PanelWindow {
             entry.text = (entry.display ?? raw).replace(/\t/g, "  ");
             return entry;
         });
+    }
+
+    function scratchEntries() {
+        const minimized = Mango.minimized.map(c => ({
+            section: "minimized",
+            text: Mango.appName(c),
+            more: `${c.title} ${c.appid} minimized`,
+            note: c.title,
+            run: () => Mango.restore(c)
+        }));
+        const pads = Scratch.list.map(s => ({
+            section: minimized.length > 0 ? "scratchpads" : "",
+            text: s.name,
+            more: s.appid,
+            note: Scratch.windowOf(s) ? "running" : "starts " + s.command[0],
+            run: () => Scratch.pick(s)
+        }));
+        return [...pads, ...minimized];
     }
 
     function runEntries() {
@@ -147,55 +167,70 @@ PanelWindow {
             Repeater {
                 model: Math.min(root.rows, root.matches.length)
 
-                Rectangle {
-                    id: line
+                Column {
+                    id: spot
                     required property int index
-                    readonly property int at: root.first + Math.min(root.rows, root.matches.length) - 1 - index
-                    readonly property var entry: root.matches[at] ?? null
-                    readonly property bool chosen: at === root.selected
-                    width: Theme.ch(72)
-                    height: Math.round(Theme.fontSize * 1.7)
-                    color: chosen ? Theme.c.surface0 : "transparent"
+                    // the first line of a section gets its name above it
+                    readonly property string section: line.entry?.section ?? ""
+                    readonly property bool heads: root.query.trim() === "" && section !== ""
+                        && (index === 0 || root.matches[line.at + 1]?.section !== section)
 
-                    T { x: Theme.ch(0.5); height: parent.height; visible: line.chosen; text: ">"; color: Theme.c.accent }
-                    Image {
-                        id: icon
-                        x: Theme.ch(2)
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: source != ""
-                        width: line.entry?.image ? Theme.ch(5) : 16
-                        height: 16
-                        asynchronous: true
-                        fillMode: Image.PreserveAspectCrop
-                        sourceSize.height: 32
-                        source: {
-                            const file = line.entry?.image || line.entry?.icon;
-                            return file ? "file://" + file : "";
+                    T {
+                        visible: spot.heads
+                        x: Theme.ch(0.5)
+                        height: line.height
+                        text: `-- ${spot.section} --`
+                        color: Theme.label
+                    }
+                    Rectangle {
+                        id: line
+                        readonly property int at: root.first + Math.min(root.rows, root.matches.length) - 1 - spot.index
+                        readonly property var entry: root.matches[at] ?? null
+                        readonly property bool chosen: at === root.selected
+                        width: Theme.ch(72)
+                        height: Math.round(Theme.fontSize * 1.7)
+                        color: chosen ? Theme.c.surface0 : "transparent"
+
+                        T { x: Theme.ch(0.5); height: parent.height; visible: line.chosen; text: ">"; color: Theme.c.accent }
+                        Image {
+                            id: icon
+                            x: Theme.ch(2)
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: source != ""
+                            width: line.entry?.image ? Theme.ch(5) : 16
+                            height: 16
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectCrop
+                            sourceSize.height: 32
+                            source: {
+                                const file = line.entry?.image || line.entry?.icon;
+                                return file ? "file://" + file : "";
+                            }
                         }
-                    }
-                    T {
-                        id: name
-                        x: icon.visible ? icon.x + icon.width + Theme.ch(1) : Theme.ch(2)
-                        height: parent.height
-                        width: Math.min(implicitWidth, parent.width - x - Theme.ch(1))
-                        elide: Text.ElideRight
-                        text: line.entry?.text ?? ""
-                        color: line.chosen ? Theme.c.text : Theme.c.subtext0
-                    }
-                    T {
-                        x: Math.max(Theme.ch(28), name.x + name.width + Theme.ch(2))
-                        height: parent.height
-                        width: parent.width - x - Theme.ch(1)
-                        visible: width > Theme.ch(4)
-                        elide: Text.ElideRight
-                        text: line.entry?.note ?? ""
-                        color: Theme.c.overlay0
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onPositionChanged: root.selected = line.at
-                        onClicked: { root.selected = line.at; root.accept(); }
+                        T {
+                            id: name
+                            x: icon.visible ? icon.x + icon.width + Theme.ch(1) : Theme.ch(2)
+                            height: parent.height
+                            width: Math.min(implicitWidth, parent.width - x - Theme.ch(1))
+                            elide: Text.ElideRight
+                            text: line.entry?.text ?? ""
+                            color: line.chosen ? Theme.c.text : Theme.c.subtext0
+                        }
+                        T {
+                            x: Math.max(Theme.ch(28), name.x + name.width + Theme.ch(2))
+                            height: parent.height
+                            width: parent.width - x - Theme.ch(1)
+                            visible: width > Theme.ch(4)
+                            elide: Text.ElideRight
+                            text: line.entry?.note ?? ""
+                            color: Theme.c.overlay0
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onPositionChanged: root.selected = line.at
+                            onClicked: { root.selected = line.at; root.accept(); }
+                        }
                     }
                 }
             }
@@ -282,7 +317,7 @@ PanelWindow {
             anchors.left: input.left
             anchors.leftMargin: Theme.ch(2)
             height: parent.height
-            visible: input.text === "" && !root.isMenu
+            visible: input.text === "" && root.isRun
             text: "app, 2*21, !command"
             color: Theme.label
         }

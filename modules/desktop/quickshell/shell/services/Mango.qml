@@ -29,6 +29,10 @@ Singleton {
             .sort((a, b) => a.is_minimized - b.is_minimized || a.id - b.id);
     }
 
+    // Minimized windows, the latest first. Mango keeps them as unnamed scratchpads,
+    // and a hidden named scratchpad counts as minimized too, so leave those out.
+    readonly property var minimized: clients.filter(c => c.is_minimized && !c.is_namedscratchpad && !c.is_swallowedby)
+
     // org.kde.dolphin -> dolphin, brave-browser -> brave
     function appName(client) {
         const id = client.appid || "?";

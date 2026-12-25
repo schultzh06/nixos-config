@@ -1,4 +1,4 @@
-# Started by mango (exec_once in mango/config.conf).
-timeout 600 '[ -e "$XDG_RUNTIME_DIR/caffeine" ] || pgrep -x "\.?swaylock(-wrapp)?" || swaylock -f'
-before-sleep 'pgrep -x "\.?swaylock(-wrapp)?" || swaylock -f'
-lock 'pgrep -x "\.?swaylock(-wrapp)?" || swaylock -f'
+# Started by mango (exec_once in mango/config.conf). `lock` does nothing if it's locked already.
+timeout 600 '[ -e "$XDG_RUNTIME_DIR/caffeine" ] || lock'
+before-sleep 'lock'
+lock 'lock'

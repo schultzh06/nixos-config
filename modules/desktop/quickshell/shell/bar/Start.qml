@@ -7,7 +7,7 @@ import qs.services
 Segment {
     id: root
     divider: false
-    pad: 1.5
+    pad: (4.5 - glyph.implicitWidth / Theme.cell) / 2 // 4.5 cells wide in all
     color: hovered ? Theme.c.accent : "transparent"
     tipTitle: "nixos"
     tip: () => "left    run\nmiddle  control center\nright   power"
@@ -17,6 +17,7 @@ Segment {
     onRightClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/mango/power-menu"])
 
     T {
+        id: glyph
         height: parent.height
         text: "\uf313"
         font.pixelSize: Theme.fontSize + 4

@@ -5,9 +5,10 @@ The logo is fastfetch's built-in NixOS art, coloured per character.
 `--write-logo` renders the resting frame
 to nix.raw, which config.jsonc uses as a `file-raw` logo, so plain
 `fastfetch` shows the same logo. Running this script prints fastfetch's
-output and then redraws the logo in place: it builds itself top-down, a
-gradient flows through it and a shimmer sweeps across, carrying on through
-the key glyphs, ending back on the resting frame.
+output and then redraws the logo in place: it builds itself top-down and a
+gradient flows through it, carrying on through the key glyphs, ending back on
+the resting frame. Every other arm of the snowflake (see logo-arms) has a second
+gradient, like the two blues of the real logo.
 
   fastfetch --pipe false | nixfetch.py [--once]   (the `nixfetch` alias)
       animate until q, Ctrl-C or Ctrl-D, or for one cycle with --once
@@ -31,26 +32,26 @@ import tty
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_LOGO = os.path.join(HERE, "nix.raw")
+ARMS = os.path.join(HERE, "logo-arms")  # 1 or 2 for each character
 
 COLS, ROWS = 43, 20  # cells; must match logo width/height in config.jsonc
 PAD_TOP = 1          # logo padding.top in config.jsonc
 FPS = 30
-DURATION = 3.6       # seconds; one full gradient cycle
+DURATION = 6.0       # seconds; one full gradient cycle
 BUILD = 0.8          # seconds of the build-in at the start
 
-# Gradient stops, ping-ponged so the cycle has no seam.
-# Written by the theme switcher: six stops, then the shimmer colour.
+# Written by the theme switcher: a line of gradient stops for each set of arms.
+# Each has only neighbouring hues, since blending e.g. orange into teal goes muddy.
+# The lock screen uses the same file (quickshell lock/Fetch.qml).
 with open(os.path.expanduser("~/.config/theme/generated/logo-colors")) as _f:
-    *PALETTE, SHINE = _f.read().split()
+    PALETTES = [line.split() for line in _f if line.strip()]
 
 
 def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
-SHINE = hex_rgb(SHINE)
-
-STOPS = [hex_rgb(c) for c in PALETTE]
+STOPS = [[hex_rgb(c) for c in p] for p in PALETTES]
 
 
 # fastfetch's built-in `nixos` logo (`fastfetch -c none -s none -l nixos`).
@@ -78,20 +79,21 @@ LOGO = r"""
 """
 
 
+with open(ARMS) as _f:
+    SECOND = [[c == "2" for c in row.ljust(COLS)] for row in _f.read().split("\n")]
+
+
 def rasterize():
     """The logo's rows, padded to COLS; any non-space character is drawn."""
     return [row.ljust(COLS) for row in LOGO.strip("\n").split("\n")]
 
 
-def gradient(p):
+def gradient(stops, p):
+    """Colour at p (0-1) of the round through `stops` and back to the first."""
     p %= 1.0
-    f = p * len(STOPS)
+    f = p * len(stops)
     i = int(f)
-    a, b, t = STOPS[i], STOPS[(i + 1) % len(STOPS)], f - i
-    return tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3))
-
-
-def mix(a, b, t):
+    a, b, t = stops[i], stops[(i + 1) % len(stops)], f - i
     return tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3))
 
 
@@ -107,20 +109,14 @@ def pixel(mask, x, y, t):
         return None
     if t < BUILD and (y / ROWS) * 0.65 + hash01(x, y) * 0.35 > t / BUILD:
         return None
-    return colour(x, y, t)
+    return colour(x, y, t, SECOND[y][x])
 
 
-def colour(x, y, t):
-    """Gradient + shimmer at cell (x, y) relative to the logo's top-left;
-    also used for the key glyphs to its right."""
+def colour(x, y, t, second=False):
+    """Gradient at cell (x, y) relative to the logo's top-left; also used for
+    the key glyphs to its right."""
     w, h = COLS, ROWS
-    phase = (t / DURATION) % 1.0
-    c = gradient(0.55 * y / h + 0.2 * x / w - phase)
-    # Shimmer: a diagonal band sweeping left to right, off-logo at both ends.
-    band = -0.4 + 1.8 * phase - (x / w + 0.45 * y / h - 0.2)
-    if abs(band) < 0.12:
-        c = mix(c, SHINE, 0.75 * (1 - abs(band) / 0.12) ** 2)
-    return c
+    return gradient(STOPS[second], 0.55 * y / h + 0.2 * x / w - t / DURATION)
 
 
 def render(mask, t):

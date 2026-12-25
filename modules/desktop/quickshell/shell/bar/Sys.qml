@@ -3,7 +3,7 @@ import Quickshell
 import qs
 import qs.services
 
-// cpu, gpu and memory. Click for btop.
+// cpu, gpu (only while it's busy) and memory. Click for btop.
 Row {
     id: root
     required property Item bar
@@ -40,7 +40,9 @@ Row {
         Temp { degrees: Stats.cpuTemp }
     }
     Stat {
-        visible: Stats.hasGpu
+        // Over 20% twice in a row, so a blip doesn't count. Stays for about ten
+        // seconds after, so it doesn't flicker.
+        visible: Stats.gpuHistory.slice(-6).some((v, i, all) => i > 0 && v > 0.2 && all[i - 1] > 0.2)
         tipTitle: "gpu"
         tip: () => `busy ${root.bar10(Stats.gpu)}${root.pct(Stats.gpu)}\nvram ${root.bar10(Stats.vramUsed / Stats.vramTotal)}`
             + ` ${Stats.human(Stats.vramUsed)} / ${Stats.human(Stats.vramTotal)}`

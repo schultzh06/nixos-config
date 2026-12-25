@@ -1,0 +1,36 @@
+#!/bin/sh
+# lock: lock the screen, and return once it is locked, so `lock && systemctl suspend`
+# is safe. The lock screen is Quickshell's (quickshell/shell/lock.qml). If it
+# crashes, mango keeps everything hidden and this starts it again, or swaylock if
+# it keeps crashing.
+ui=$HOME/.config/quickshell/lock.qml
+
+locked() {
+    [ "$(qs -p "$ui" ipc call lock secure 2>/dev/null)" = true ] ||
+        pgrep -u "$(id -u)" -x '\.?swaylock(-wrapp)?' >/dev/null 2>&1
+}
+
+if [ "$1" = --keep ]; then
+    # Its own crash handler would come back without locking, and never exit.
+    export QS_DISABLE_CRASH_HANDLER=1
+    for _ in 1 2 3; do
+        qs -p "$ui"
+        case $? in
+            10) exit ;; # unlocked with the password
+            11) exit ;; # something else has the screen locked
+        esac
+        sleep 0.3
+    done
+    exec swaylock -f
+fi
+
+locked && exit
+# flock: only one at a time
+setsid -f flock -n -o "${XDG_RUNTIME_DIR:?}/lock.pid" "$0" --keep >/dev/null 2>&1
+
+tries=0
+until locked; do
+    tries=$((tries + 1))
+    [ $tries -lt 60 ] || exec swaylock -f
+    sleep 0.1
+done
