@@ -14,6 +14,7 @@
             "theme/palettes".source = link "${repo}/palettes";
             "theme/templates".source = link "${repo}/templates";
 
+            "labwc/themerc-override".source = link "${gen}/labwc";
             "swaylock/config".source = link "${gen}/swaylock";
             "wob/wob.ini".source = link "${gen}/wob.ini";
             "yazi/theme.toml".source = link "${gen}/yazi-theme.toml";

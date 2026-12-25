@@ -1,0 +1,28 @@
+{
+  "name": "System theme",
+  "base": "{{mode}}",
+  "overrides": {
+    "text": "#{{text}}",
+    "inverseText": "#{{crust}}",
+    "inactive": "#{{overlay1}}",
+    "subtle": "#{{overlay0}}",
+    "claude": "#{{peach}}",
+    "suggestion": "#{{accent}}",
+    "permission": "#{{accent}}",
+    "remember": "#{{accent}}",
+    "ide": "#{{blue}}",
+    "success": "#{{green}}",
+    "error": "#{{red}}",
+    "warning": "#{{yellow}}",
+    "merged": "#{{color5}}",
+    "autoAccept": "#{{color5}}",
+    "planMode": "#{{teal}}",
+    "bashBorder": "#{{peach}}",
+    "promptBorder": "#{{overlay0}}",
+    "userMessageBackground": "#{{surface0}}",
+    "userMessageBackgroundHover": "#{{surface1}}",
+    "bashMessageBackgroundColor": "#{{surface0}}",
+    "memoryBackgroundColor": "#{{surface0}}",
+    "selectionBg": "#{{surface1}}"
+  }
+}

@@ -21,6 +21,9 @@
 
         nixpkgs.config.allowUnfree = true;
 
+        # mount USB drives without sudo: udisksctl mount -b /dev/sdX1
+        services.udisks2.enable = true;
+
         environment.systemPackages = with pkgs; [
             git
             neovim

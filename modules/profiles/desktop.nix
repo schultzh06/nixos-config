@@ -8,6 +8,8 @@ in
         imports = with nixos; [
             base
             mango
+            # labwc
+            # plasma
             home-manager
             zsh
             lock
@@ -29,6 +31,8 @@ in
         # User modules
         home-manager.users.schultzh.imports = with homeManager; [
             mango
+            # labwc
+            # plasma
             waybar
             fuzzel
             mako

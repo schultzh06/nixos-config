@@ -1,0 +1,28 @@
+border.width: 3
+window.titlebar.padding.width: 4
+window.button.width: 22
+window.button.height: 22
+window.label.text.justify: Left
+
+window.active.border.color: #{{accent}}
+window.active.title.bg.color: #{{accent}}
+window.active.label.text.color: #{{crust}}
+window.active.button.unpressed.image.color: #{{crust}}
+
+window.inactive.border.color: #{{surface1}}
+window.inactive.title.bg.color: #{{surface0}}
+window.inactive.label.text.color: #{{overlay1}}
+window.inactive.button.unpressed.image.color: #{{overlay1}}
+
+menu.border.color: #{{accent}}
+menu.items.bg.color: #{{base}}
+menu.items.text.color: #{{text}}
+menu.items.active.bg.color: #{{accent}}
+menu.items.active.text.color: #{{crust}}
+menu.separator.color: #{{surface1}}
+menu.title.bg.color: #{{surface0}}
+menu.title.text.color: #{{accent}}
+
+osd.bg.color: #{{base}}
+osd.border.color: #{{accent}}
+osd.label.text.color: #{{text}}

@@ -5,7 +5,7 @@ choice=$(printf '%s\n' lock suspend logout reboot shutdown |
 case $choice in
     lock) swaylock -f ;;
     suspend) swaylock -f && systemctl suspend ;;
-    logout) mmsg dispatch quit ;;
+    logout) if [ -n "$LABWC_PID" ]; then labwc --exit; else mmsg dispatch quit; fi ;;
     reboot) systemctl reboot ;;
     shutdown) systemctl poweroff ;;
 esac

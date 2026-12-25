@@ -1,3 +1,8 @@
 result
 result-*
 *.qcow2
+
+# Desktop experiments, local only. Flakes can't see ignored files: to use one
+# again, `git add -f` its folder and uncomment it in modules/profiles/desktop.nix.
+/modules/desktop/plasma/
+/modules/desktop/labwc/

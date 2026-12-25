@@ -1,6 +1,16 @@
 {
-    flake.modules.nixos.gtk = {
+    flake.modules.nixos.gtk = { pkgs, ... }:
+    let
+        # Makes running GTK 3 apps (and Brave) reload colors.css when it changes.
+        # Only the library is copied, to avoid pulling in KDE's dependencies.
+        colorreload = pkgs.runCommand "colorreload-gtk-module" { } ''
+            install -Dm755 -t $out/lib \
+                ${pkgs.kdePackages.kde-gtk-config}/lib/gtk-3.0/modules/libcolorreload-gtk-module.so
+        '';
+    in {
         programs.dconf.enable = true;
+        environment.sessionVariables.GTK_MODULES =
+            "${colorreload}/lib/libcolorreload-gtk-module.so";
     };
 
     flake.modules.homeManager.gtk = { pkgs, ... }: {
@@ -30,6 +40,16 @@
                 @import '../theme/generated/gtk4.css';
                 @import 'colors.css';
             '';
+        };
+
+        # Plasma replaces these with its own copies at login, and Home Manager
+        # would refuse to overwrite them on the next rebuild.
+        gtk.gtk2.force = true;
+        xdg.configFile = {
+            "gtk-3.0/gtk.css".force = true;
+            "gtk-3.0/settings.ini".force = true;
+            "gtk-4.0/gtk.css".force = true;
+            "gtk-4.0/settings.ini".force = true;
         };
 
         home.pointerCursor = {

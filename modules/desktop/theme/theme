@@ -6,7 +6,7 @@ In templates, {{slot}} is the hex without '#' and {{slot.rgb}} is R;G;B.
 After editing a template, run `theme NAME` again to apply it.
 """
 
-import os, re, shutil, subprocess, sys, time
+import configparser, os, re, shutil, subprocess, sys, time
 import tomllib
 from pathlib import Path
 
@@ -14,6 +14,7 @@ ROOT = Path.home() / ".config/theme"
 GEN = ROOT / "generated"
 CURRENT = ROOT / "current"
 SWATCHES = Path.home() / ".cache/theme-swatches"
+CLAUDE = Path.home() / ".claude"
 VSCODE = Path.home() / ".config/Code/User/settings.json"
 
 
@@ -102,6 +103,41 @@ def set_gtk():
         path.chmod(0o444)
 
 
+def set_claude():
+    """Claude Code watches this folder, so open sessions follow. The file is
+    written there because a change behind a symlink wouldn't be noticed."""
+    if not CLAUDE.is_dir():
+        return
+    path = CLAUDE / "themes/system.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text((GEN / "claude.json").read_text())
+
+
+def set_plasma(mode):
+    """Switch Plasma's Aero style between light and dark, to match the palette."""
+    kvantum, colors = {
+        "light": ("Windows7Aero", "Aero"),
+        "dark": ("AeroDark", "AeroDark"),
+    }[mode]
+    conf = ROOT.parent / "Kvantum/kvantum.kvconfig"
+    conf.parent.mkdir(parents=True, exist_ok=True)
+    conf.write_text(f"[General]\ntheme={kvantum}\n")
+    # The window frames' themes have the same names as the color schemes.
+    # KWin only reads this, and its own title color, at login.
+    # Written here, as KDE's tools aren't available during a rebuild.
+    smodrc = ROOT.parent / "smodrc"
+    smod = configparser.RawConfigParser(strict=False)
+    smod.optionxform = str  # keep the keys' case
+    smod.read(smodrc)
+    if not smod.has_section("Windeco"):
+        smod.add_section("Windeco")
+    smod.set("Windeco", "DecorationTheme", colors)
+    with smodrc.open("w") as f:
+        smod.write(f, space_around_delimiters=False)
+    if not os.environ.get("THEME_NO_RELOAD"):
+        run("plasma-apply-colorscheme", colors)
+
+
 def main():
     names = sorted(p.stem for p in (ROOT / "palettes").glob("*.toml"))
     now = CURRENT.read_text().strip() if CURRENT.exists() else ""
@@ -150,15 +186,19 @@ def main():
 
     # Open VS Code windows pick this up by themselves.
     set_vscode(pal.get("vscode"))
+    set_claude()
+    set_plasma(pal["mode"])
     set_gtk()
 
     if os.environ.get("THEME_NO_RELOAD"):
         return
     run("mmsg", "dispatch", "reload_config")
-    run("pkill", "-USR2", "-x", "waybar")
+    run("pkill", "-HUP", "-x", "labwc")
+    # NixOS wraps waybar, so its process is called .waybar-wrapped.
+    run("pkill", "-USR2", "-x", r"\.?waybar(-wrapped)?")
     run("pkill", "-USR1", "-x", "kitty")
-    # Only in mango: in Plasma, swaybg would cover Plasma's own wallpaper.
-    if os.environ.get("XDG_CURRENT_DESKTOP") == "mango":
+    # Only in mango and labwc: in Plasma, swaybg would cover Plasma's own wallpaper.
+    if os.environ.get("XDG_CURRENT_DESKTOP") in ("mango", "labwc:wlroots"):
         run(str(ROOT.parent / "mango/wallpaper"), "start")
     run("makoctl", "reload")
     run("systemctl", "--user", "try-restart", "wob.service")

@@ -1,5 +1,5 @@
 {
-    flake.modules.nixos.login = { pkgs, ... }: {
+    flake.modules.nixos.login = { config, pkgs, ... }: {
 
         console.font = "${pkgs.terminus_font}/share/consolefonts/ter-u20n.psf.gz";
         console.colors = [
@@ -58,6 +58,7 @@
                     "--time --remember --asterisks --issue --greet-align left --width 52"
                     "--theme 'border=blue;text=white;greet=cyan;prompt=blue;time=cyan;action=brightblack;button=blue;container=black;input=white'"
                     "--cmd mango"
+                    "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
                 ];
             };
         };
