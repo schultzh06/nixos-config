@@ -1,22 +1,9 @@
 #!/bin/sh
-# volume up|down|mute|mic|show: change the volume and flash it in wob
-dev=@DEFAULT_AUDIO_SINK@
-style=
+# volume up|down|mute|mic: change the volume. Quickshell shows it (popups/Osd.qml).
 case $1 in
-    up) wpctl set-volume -l 1.0 $dev 5%+ ;;
-    down) wpctl set-volume $dev 5%- ;;
-    mute) wpctl set-mute $dev toggle ;;
-    mic)
-        dev=@DEFAULT_AUDIO_SOURCE@
-        style=mic
-        wpctl set-mute $dev toggle
-        ;;
-    show) ;;
-    *) echo "usage: volume up|down|mute|mic|show" >&2; exit 2 ;;
+    up) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    mic) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    *) echo "usage: volume up|down|mute|mic" >&2; exit 2 ;;
 esac
-
-state=$(wpctl get-volume $dev) # "Volume: 0.53" or "Volume: 0.53 [MUTED]"
-case $state in *MUTED*) style=muted ;; esac
-percent=$(echo "$state" | awk '{ printf "%.0f", $2 * 100 }')
-fifo=$XDG_RUNTIME_DIR/wob.sock
-[ -p "$fifo" ] && echo "$percent $style" >"$fifo"

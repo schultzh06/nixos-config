@@ -1,0 +1,17 @@
+#!/bin/sh
+# menu NAME [FUZZEL OPTIONS]: pick one of the lines on stdin, like fuzzel --dmenu.
+# It opens in the bar (popups/Prompt.qml), or in fuzzel when the bar isn't running.
+name=$1
+shift
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/menu.XXXXXX") || exit 2
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 1' HUP INT TERM
+cat >"$dir/items"
+mkfifo "$dir/pick"
+
+if [ "$(qs ipc call prompt menu "$name" "$dir" 2>/dev/null)" = ok ]; then
+    pick=$(cat "$dir/pick") # waits until something is picked, empty if cancelled
+    [ -n "$pick" ] && printf '%s\n' "$pick"
+else
+    fuzzel --dmenu --prompt "$name> " "$@" <"$dir/items"
+fi

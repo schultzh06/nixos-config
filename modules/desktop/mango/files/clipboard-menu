@@ -1,4 +1,37 @@
 #!/bin/sh
-# clipboard-menu: pick a cliphist entry with fuzzel and copy it again
-pick=$(cliphist list | fuzzel --dmenu --prompt 'clip> ' --width 80) || exit 0
-[ -n "$pick" ] && printf '%s' "$pick" | cliphist decode | wl-copy
+# clipboard-menu: pick a cliphist entry and copy it again. The menu previews
+# images and long text from files, kept in memory while it is open.
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/clip.XXXXXX") || exit 1
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 1' HUP INT TERM
+cliphist list >"$dir/list"
+
+# Adds what the menu shows after a NUL: key, value, key, value, split by \x1f.
+# LC_ALL=C because a cut-off entry can end in half a character.
+LC_ALL=C awk -F '\t' -v dir="$dir" '
+    {
+        text = substr($0, index($0, "\t") + 1)
+        gsub(/\037/, "", text)
+        if (match(text, /^\[\[ binary data .* \]\]$/)) {
+            split(text, w, " ") # [[ binary data 57 KiB png 796x286 ]]
+            extra = "display\037" w[6] " " w[7] "  " w[4] " " w[5] "\037image\037" dir "/" $1
+        } else {
+            extra = "display\037" text "\037preview\037" dir "/" $1
+            if (text !~ /…$/) extra = "display\037" text
+        }
+        printf "%s%c%s\n", $0, 0, extra
+        if (extra ~ /\037(image|preview)\037/ && ++n <= 200) print $1 >(dir "/ids")
+    }' "$dir/list" >"$dir/menu"
+
+[ -f "$dir/ids" ] && xargs -P 8 -I{} sh -c \
+    'printf "%s\t" "$1" | cliphist decode >"$2/$1"' sh {} "$dir" <"$dir/ids"
+
+pick=$(~/.config/mango/menu clip --width 80 <"$dir/menu") || exit 0
+case $pick in
+    *"[[ binary data "*" ]]")
+        # Name the type, or wl-copy may offer the image as text.
+        type=${pick% *x* ]]} # ... 57 KiB png
+        printf '%s' "$pick" | cliphist decode | wl-copy --type "image/${type##* }"
+        ;;
+    ?*) printf '%s' "$pick" | cliphist decode | wl-copy ;;
+esac

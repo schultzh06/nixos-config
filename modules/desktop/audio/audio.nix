@@ -11,8 +11,6 @@
     };
 
     flake.modules.homeManager.audio = { pkgs, ... }: {
-        services.wob.enable = true;
-
         home.packages = with pkgs; [
             wiremix
             playerctl

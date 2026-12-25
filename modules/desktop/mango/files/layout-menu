@@ -1,4 +1,4 @@
 #!/bin/sh
-# layout-menu: pick a layout with fuzzel
-pick=$(mmsg get layouts | jq -r '.layouts[].name' | fuzzel --dmenu --prompt 'layout> ' --lines 14 --width 24) || exit 0
+# layout-menu: pick a layout
+pick=$(mmsg get layouts | jq -r '.layouts[].name' | ~/.config/mango/menu layout --lines 14 --width 24) || exit 0
 [ -n "$pick" ] && mmsg dispatch "setlayout,$pick"

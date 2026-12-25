@@ -33,9 +33,10 @@ in
             mango
             # labwc
             # plasma
+            quickshell
             waybar
             fuzzel
-            mako
+            # mako # quickshell does notifications now
             fonts
             kitty
             terminal
@@ -57,6 +58,7 @@ in
             dev
             fetch
             gaming
+            productivity
         ];
     };
 }

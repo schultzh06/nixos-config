@@ -16,7 +16,6 @@
 
             "labwc/themerc-override".source = link "${gen}/labwc";
             "swaylock/config".source = link "${gen}/swaylock";
-            "wob/wob.ini".source = link "${gen}/wob.ini";
             "yazi/theme.toml".source = link "${gen}/yazi-theme.toml";
             "fastfetch/config.jsonc".source = link "${gen}/fastfetch.jsonc";
             "starship.toml".source = link "${gen}/starship.toml";
