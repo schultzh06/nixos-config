@@ -29,6 +29,12 @@
             desktop
             matx
             matx-disks
+            ollama
+            {
+                home-manager.users.schultzh.imports = [
+                    config.flake.modules.homeManager.ollama
+                ];
+            }
         ];
     };
 }

@@ -164,14 +164,18 @@ def main():
     run("systemctl", "--user", "try-restart", "wob.service")
     run("tmux", "source-file", str(GEN / "tmux.conf"))
     run("pkill", "-USR1", "-x", "cava")
+    # dconf rather than gsettings: NixOS has no global gsettings schemas.
+    # Values are GVariant text, so strings need their own quotes.
+    def interface(key, value):
+        run("dconf", "write", f"/org/gnome/desktop/interface/{key}", f"'{value}'")
+
     # libadwaita apps and browsers read light/dark from here.
-    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", f"prefer-{pal['mode']}")
+    interface("color-scheme", f"prefer-{pal['mode']}")
     # Brave only rereads GTK's colors when the theme's name changes, so flip it
     # for a moment. Both names use our colors.css and look the same.
-    gtk_theme = ("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme")
-    run(*gtk_theme, "Breeze-Dark")
+    interface("gtk-theme", "Breeze-Dark")
     time.sleep(0.2)
-    run(*gtk_theme, "Breeze")
+    interface("gtk-theme", "Breeze")
 
 
 main()

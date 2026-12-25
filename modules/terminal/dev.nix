@@ -15,6 +15,7 @@
             zip
             unzip
             rsync
+            cmatrix
         ];
 
         programs.gh.enable = true;
