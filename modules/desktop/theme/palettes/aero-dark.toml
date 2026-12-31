@@ -1,4 +1,5 @@
 # Aero Dark: the charcoal glass and blue highlights of Plasma's AeroDark style.
+enable = false  # hidden in the picker; `theme NAME` still works
 nvim = "carbonfox"  # the closest installed theme
 vscode = "Default Dark Modern"
 mode = "dark"
@@ -28,6 +29,10 @@ cursor = "f0f0f0"
 pill = "232323"
 accent_tile = "24323e"
 accent_hover = "30485f"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "93ccff"
+logo2 = "3a78c4"
+logo3 = "4f90d8"
 # terminal colors
 color0 = "303030"
 color1 = "f59aa0"

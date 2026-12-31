@@ -279,6 +279,12 @@ PanelWindow {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Theme.barHeight
 
+        // the bar itself is behind a fullscreen window
+        Rectangle {
+            anchors.fill: parent
+            visible: Mango.covered(root.screen?.name)
+            color: Theme.alpha(Theme.c.base, Theme.opacity)
+        }
         T {
             id: label
             x: Theme.ch(1.5)

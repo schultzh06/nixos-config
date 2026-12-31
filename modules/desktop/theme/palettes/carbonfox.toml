@@ -1,5 +1,6 @@
 # Carbonfox, blue accent. https://github.com/EdenEast/nightfox.nvim
 # Its "yellow" really is teal. Some in-between grays are approximations.
+enable = true
 nvim = "carbonfox"
 vscode = "Carbonfox"
 mode = "dark"
@@ -29,6 +30,10 @@ cursor = "f2f4f8"
 pill = "1c1c1c"
 accent_tile = "1f2838"
 accent_hover = "2f3e5a"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "5488ee"
+logo2 = "be95ff"
+logo3 = "a078ee"
 # terminal colors
 color0 = "282828"
 color1 = "ee5396"

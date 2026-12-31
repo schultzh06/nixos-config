@@ -5,6 +5,7 @@ import qs
 // Hover for a calendar.
 Segment {
     id: root
+    property bool compact: false // only the time
     readonly property var lc: Qt.locale("en_US")
 
     function calendar(d) {
@@ -27,6 +28,7 @@ Segment {
 
     T {
         height: parent.height
+        visible: !root.compact
         text: clock.date.toLocaleDateString(root.lc, "ddd d MMM ").toLowerCase()
         color: Theme.label
     }

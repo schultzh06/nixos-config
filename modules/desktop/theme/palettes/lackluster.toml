@@ -1,5 +1,6 @@
 # Lackluster, near-white accent: grayscale with color only where it matters.
 # https://github.com/slugbyte/lackluster.nvim
+enable = true
 nvim = "lackluster"
 vscode = "Lackluster"
 mode = "dark"
@@ -29,6 +30,10 @@ cursor = "deeeed"
 pill = "1b1b1b"
 accent_tile = "2f3131"
 accent_hover = "4c5251"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "aaaaaa"
+logo2 = "555555"
+logo3 = "7a7a7a"
 # terminal colors
 color0 = "080808"
 color1 = "d70000"

@@ -12,6 +12,11 @@ Singleton {
 
     function monitor(name) { return monitors.find(m => m.name === name) ?? null; }
 
+    // Whether a fullscreen window hides the bar there
+    function covered(name) {
+        return clients.some(c => c.monitor === name && c.is_fullscreen && c.is_visible && !c.is_minimized);
+    }
+
     // Windows on one tag, oldest first. The order stays put when focus moves.
     function onTag(monitor, tag) {
         return clients

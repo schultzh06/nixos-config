@@ -14,6 +14,7 @@ Singleton {
     readonly property int fontSize: 13
     readonly property real cell: metrics.advanceWidth("0")
     readonly property int barHeight: 28
+    readonly property string primary: "DP-1" // the monitor with the lock screen's panel
     readonly property real opacity: 0.8
     readonly property bool wideVisualizer: false // across the whole bar, or just behind the song
     // labels, brighter when the visualizer runs behind them

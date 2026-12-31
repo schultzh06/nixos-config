@@ -1,5 +1,6 @@
 # Aero (light), made to match Plasma's Windows 7 look.
 # On light themes crust is the lightest shade: it is the text on accent fills.
+enable = false  # hidden in the picker; `theme NAME` still works
 nvim = "dayfox"  # the closest installed light theme
 vscode = "Default Light Modern"
 mode = "light"
@@ -29,6 +30,10 @@ cursor = "1a2430"
 pill = "e5edf6"
 accent_tile = "c5daf1"
 accent_hover = "a3c7eb"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "185899"
+logo2 = "3f8fd6"
+logo3 = "5aa2e0"
 # terminal colors
 color0 = "1a2430"
 color1 = "7e1c12"

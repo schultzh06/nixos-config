@@ -1,4 +1,5 @@
 # Rosé Pine Moon, iris accent. https://rosepinetheme.com/palette
+enable = true
 nvim = "rose-pine"
 vscode = "Rosé Pine Moon"
 mode = "dark"
@@ -27,6 +28,10 @@ cursor = "ea9a97"
 pill = "2d2a43"
 accent_tile = "3c3550"
 accent_hover = "53496a"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "a583d6"
+logo2 = "ea9a97"
+logo3 = "dba0c0"
 # terminal colors
 color0 = "393552"
 color1 = "eb6f92"

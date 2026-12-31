@@ -4,6 +4,7 @@
 palettes/NAME.toml + templates/* -> generated/*, then running apps reload.
 In templates, {{slot}} is the hex without '#' and {{slot.rgb}} is R;G;B.
 After editing a template, run `theme NAME` again to apply it.
+A palette with `enable = false` is left out of the picker.
 """
 
 import configparser, os, re, shutil, subprocess, sys, time
@@ -40,6 +41,12 @@ def run(*cmd):
         )
     except (OSError, subprocess.TimeoutExpired):
         pass
+
+
+def enabled(name):
+    """Whether the picker lists this palette; it does unless told otherwise."""
+    pal = tomllib.loads((ROOT / "palettes" / f"{name}.toml").read_text())
+    return pal.get("enable", True)
 
 
 def swatch(name):
@@ -144,6 +151,7 @@ def main():
     if len(sys.argv) > 1:
         name = sys.argv[1]
     else:
+        names = [n for n in names if enabled(n)]
         names.sort(key=lambda n: n != now)
         menu = "\n".join(
             f"{n}{' *' if n == now else ''}\0icon\x1f{swatch(n)}" for n in names

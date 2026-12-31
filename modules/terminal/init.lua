@@ -78,6 +78,8 @@ vim.pack.add({
     "https://github.com/rebelot/kanagawa.nvim",
     "https://github.com/sainnhe/everforest",
     "https://github.com/slugbyte/lackluster.nvim",
+    "https://github.com/savq/melange-nvim",
+    "https://github.com/datsfilipe/vesper.nvim",
     "https://github.com/ibhagwan/fzf-lua",
     "https://github.com/nvim-treesitter/nvim-treesitter",
     "https://github.com/MeanderingProgrammer/render-markdown.nvim",
@@ -118,6 +120,12 @@ vim.g.gruvbox_material_transparent_background = 1
 vim.g.everforest_background = "hard"
 vim.g.everforest_transparent_background = 1
 require("lackluster").setup({ tweak_background = { normal = "none" } })
+require("vesper").setup({ transparent = true })
+-- Melange has no transparency option, so clear its background after it loads.
+autocmd("ColorScheme", {
+    pattern = "melange",
+    callback = function() vim.cmd("highlight Normal guibg=NONE") end,
+})
 local applied
 local function apply_theme()
     local ok, lines = pcall(vim.fn.readfile, vim.fn.expand("~/.config/theme/generated/nvim"))

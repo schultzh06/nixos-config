@@ -1,9 +1,10 @@
 # Dayfox (light), blue accent. https://github.com/EdenEast/nightfox.nvim
 # On light themes crust is the lightest shade: it is the text on accent fills.
+enable = true
 nvim = "dayfox"
 vscode = "Rosé Pine Dawn"  # the closest installed light theme
 mode = "light"
-wallpaper = "wp-dayfox-rosepine.jpg"
+wallpaper = "wp-dayfox.jpg"
 base = "f6f2ee"
 mantle = "e4dcd4"
 crust = "fbf9f7"
@@ -29,6 +30,10 @@ cursor = "3d2b5a"
 pill = "e6d6c8"
 accent_tile = "c2c1cc"
 accent_hover = "a8adc6"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "4863b6"
+logo2 = "287980"
+logo3 = "488d93"
 # terminal colors
 color0 = "352c24"
 color1 = "a5222f"

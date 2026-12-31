@@ -8,12 +8,20 @@ PanelWindow {
     id: window
     required property ShellScreen modelData
     readonly property string monitor: modelData.name
+    property bool raised: false // the copy shown over a fullscreen window, see shell.qml
+    readonly property bool compact: modelData.width < modelData.height // less on a portrait monitor
 
     screen: modelData
     anchors { left: true; right: true; bottom: true }
     implicitHeight: Theme.barHeight
     color: Theme.alpha(Theme.c.base, Theme.opacity)
-    WlrLayershell.namespace: "bar"
+    exclusionMode: raised ? ExclusionMode.Ignore : ExclusionMode.Auto
+    WlrLayershell.namespace: raised ? "shell" : "bar"
+    WlrLayershell.layer: raised ? WlrLayer.Overlay : WlrLayer.Top
+    // The copy may be above the popup's window. Let clicks through to that one,
+    // which closes the popup, as it does without a fullscreen window.
+    mask: raised ? nothing : null
+    Region { id: nothing }
 
     Item {
         id: bar
@@ -77,13 +85,13 @@ PanelWindow {
                 anchors.right: parent.right
                 height: parent.height
                 Flags { bar: bar }
-                Volume { bar: bar }
+                Volume { bar: bar; visible: !window.compact }
                 Sys { bar: bar }
-                Network { bar: bar }
+                Network { bar: bar; visible: !window.compact }
                 Tray { bar: bar }
                 Clip { bar: bar }
                 Messages { bar: bar }
-                Clock { bar: bar }
+                Clock { bar: bar; compact: window.compact }
             }
         }
     }

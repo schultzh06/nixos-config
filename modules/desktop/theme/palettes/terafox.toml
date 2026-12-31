@@ -1,5 +1,6 @@
 # Terafox, pale cyan accent. https://github.com/EdenEast/nightfox.nvim
 # crust, overlay1 and subtext0 are in-between shades that Terafox doesn't define.
+enable = true
 nvim = "terafox"
 vscode = "Terafox"
 mode = "dark"
@@ -29,6 +30,10 @@ cursor = "e6eaea"
 pill = "1b3035"
 accent_tile = "293c3f"
 accent_hover = "3e555a"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "7fb6c6"
+logo2 = "5a93aa"
+logo3 = "4a7f86"
 # terminal colors
 color0 = "2f3239"
 color1 = "e85c51"

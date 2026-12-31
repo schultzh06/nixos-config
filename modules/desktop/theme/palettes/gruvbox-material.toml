@@ -1,4 +1,5 @@
 # Gruvbox Material (dark, hard), orange accent. https://github.com/sainnhe/gruvbox-material
+enable = true
 nvim = "gruvbox-material"
 vscode = "Gruvbox Dark Hard"
 mode = "dark"
@@ -28,6 +29,10 @@ cursor = "d4be98"
 pill = "2a2928"
 accent_tile = "3a2b21"
 accent_hover = "583b29"
+# NixOS logo in fetch: accent to logo1 on half the arms, logo2 to logo3 on the rest
+logo1 = "d56a2e"
+logo2 = "d8a657"
+logo3 = "ddc7a1"
 # terminal colors
 color0 = "3c3836"
 color1 = "ea6962"

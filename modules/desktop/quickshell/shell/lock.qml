@@ -16,6 +16,9 @@ ShellRoot {
 
     Component.onCompleted: Quickshell.watchFiles = false // no reloads while locked
 
+    // the first monitor stands in when the primary one is off or unplugged
+    readonly property string primary: (Quickshell.screens.find(s => s.name === Theme.primary) ?? Quickshell.screens[0])?.name ?? ""
+
     QtObject {
         id: login
         property string password: ""
@@ -63,8 +66,13 @@ ShellRoot {
         locked: true
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.c.base
-            Face { anchors.fill: parent; auth: login }
+            Face {
+                anchors.fill: parent
+                auth: login
+                full: surface.screen?.name === root.primary
+            }
         }
     }
 }

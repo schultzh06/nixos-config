@@ -14,6 +14,7 @@ PanelWindow {
     default property alias content: box.content
     signal dismissed
     signal key(var event)
+    function takeKeys() { keys.forceActiveFocus(); } // back from a text field
 
     color: "transparent"
     anchors { left: true; right: true; top: true; bottom: true }
@@ -23,6 +24,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
     MouseArea {
+        id: keys
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
         focus: true
