@@ -55,6 +55,7 @@
         home.packages = with pkgs; [
             protonplus
             discord
+            vacuum-tube
         ];
     };
 }
