@@ -1,0 +1,44 @@
+/* LibreWolf's interface. Linked as userChrome.css, read only at startup. */
+:root {
+  /* behind everything, including the vertical tabs */
+  --toolbox-background-color: #{{mantle}} !important;
+  --toolbox-background-color-inactive: #{{mantle}} !important;
+  --toolbox-text-color: #{{text}} !important;
+  --toolbox-text-color-inactive: #{{subtext0}} !important;
+  --toolbar-background-color: #{{base}} !important;
+  --toolbar-text-color: #{{text}} !important;
+  --toolbar-field-background-color: #{{surface0}} !important;
+  --urlbar-background-color: #{{surface0}} !important;
+  --sidebar-background-color: #{{mantle}} !important;
+  --sidebar-text-color: #{{text}} !important;
+  --tab-background-color-selected: #{{surface1}} !important;
+  --tab-text-color-selected: #{{accent}} !important;
+  --panel-background-color: #{{base}} !important;
+  --panel-text-color: #{{text}} !important;
+  --color-accent-primary: #{{accent}} !important;
+  --focus-outline-color: #{{accent}} !important;
+
+  /* square corners */
+  --tab-border-radius: 0 !important;
+  --toolbarbutton-border-radius: 0 !important;
+  --border-radius-xsmall: 0 !important;
+  --border-radius-small: 0 !important;
+  --border-radius-medium: 0 !important;
+  --border-radius-large: 0 !important;
+  --border-radius-xlarge: 0 !important;
+}
+* { font-family: "JetBrainsMono Nerd Font" !important; }
+#urlbar, .urlbar-background, #urlbar-input-container,
+#urlbar-input-container > *, .searchmode-switcher { border-radius: 0 !important; }
+
+/* See-through new tab page. Only that page's tab has LibreWolf's own icon, which is how
+   it's told apart here. Every other page keeps a solid white backdrop, or pages that
+   set no background would be see-through too. */
+:root, body, #browser, #tabbrowser-tabbox, .browserSidebarContainer, .browserContainer,
+.browserStack, #tabbrowser-tabpanels browser { background: transparent !important; }
+#tabbrowser-tabpanels { background: white !important; }
+:root:has(.tabbrowser-tab[selected][image^="chrome://branding/"]) #tabbrowser-tabpanels {
+  background: transparent !important;
+}
+#navigator-toolbox { background: #{{base}} !important; }
+#sidebar-main, #sidebar-container, #sidebar-launcher-splitter { background: #{{mantle}} !important; }

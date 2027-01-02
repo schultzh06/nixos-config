@@ -59,6 +59,7 @@ in
             fetch
             gaming
             productivity
+            librewolf
         ];
     };
 }

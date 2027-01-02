@@ -4,6 +4,8 @@
         link = config.lib.file.mkOutOfStoreSymlink;
         repo = "${config.home.homeDirectory}/nixos/modules/desktop/theme";
         gen = "${config.xdg.configHome}/theme/generated";
+        # The profile's name is random: after a fresh install, look it up in about:profiles.
+        librewolf = "librewolf/librewolf/vm2c06vc.default/chrome";
     in {
         xdg.configFile = {
             "theme/theme" = {
@@ -20,6 +22,8 @@
             "fastfetch/config.jsonc".source = link "${gen}/fastfetch.jsonc";
             "starship.toml".source = link "${gen}/starship.toml";
             "cava/themes/current".source = link "${gen}/cava";
+            "${librewolf}/userChrome.css".source = link "${gen}/librewolf-chrome.css";
+            "${librewolf}/userContent.css".source = link "${gen}/librewolf-content.css";
         };
 
         home.packages = with pkgs; [

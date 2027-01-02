@@ -30,6 +30,7 @@
             matx
             matx-disks
             ollama
+            secure-boot
             {
                 home-manager.users.schultzh.imports = [
                     config.flake.modules.homeManager.ollama

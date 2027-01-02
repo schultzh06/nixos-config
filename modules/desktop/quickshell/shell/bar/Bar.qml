@@ -61,7 +61,7 @@ PanelWindow {
                 Tags { bar: bar; monitor: window.monitor }
                 Scratchpad { bar: bar; monitor: window.monitor }
                 Layout { bar: bar; monitor: window.monitor }
-                NowPlaying { bar: bar }
+                NowPlaying { bar: bar; visible: !window.compact }
             }
 
             // closes the left side, also when no window follows
